@@ -18,7 +18,7 @@ function QuotePage() {
   const [form, setForm] = useState({
     name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
   });
-  const update = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
