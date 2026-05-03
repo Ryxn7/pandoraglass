@@ -69,7 +69,7 @@ function ContactPage() {
   );
 }
 
-function F({ label, value, onChange, type = "text", required, textarea }: any) {
+function F({ label, value, onChange, type = "text", required, textarea, placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean; textarea?: boolean; placeholder?: string }) {
   return (
     <label className="block">
       <span className="eyebrow block mb-2">{label}{required && " *"}</span>
