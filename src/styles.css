@@ -116,4 +116,14 @@
 @layer utilities {
   .container-page { max-width: 1280px; margin-inline: auto; padding-inline: 1.5rem; }
   @media (min-width: 768px) { .container-page { padding-inline: 2.5rem; } }
+  .inp {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--hairline);
+    padding: 0.55rem 0.75rem;
+    font-size: 0.875rem;
+    outline: none;
+    border-radius: 2px;
+  }
+  .inp:focus { border-color: var(--foreground); }
 }
