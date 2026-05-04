@@ -6,7 +6,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/quote")({
   head: () => ({
     meta: [
-      { title: "Request a Quote — Crystal Glass Co." },
+      { title: "Request a Quote — Pandora Glass Inc." },
       { name: "description", content: "Tell us about your custom glass, mirror or shower project. We respond within one business day." },
     ],
   }),

@@ -8,7 +8,7 @@ import { ArrowRight } from "lucide-react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Crystal Glass Co. — Custom Glass, Mirrors & Hardware" },
+      { title: "Pandora Glass Inc. — Custom Glass, Mirrors & Hardware" },
       { name: "description", content: "Custom glass, mirrors, shower enclosures, railings and architectural hardware. Built sharp. Built to last." },
     ],
   }),

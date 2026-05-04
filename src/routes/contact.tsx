@@ -6,8 +6,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Crystal Glass Co." },
-      { name: "description", content: "Get in touch with Crystal Glass Co. for custom glass, mirrors, hardware and installation." },
+      { title: "Contact — Pandora Glass Inc." },
+      { name: "description", content: "Get in touch with Pandora Glass Inc. for custom glass, mirrors, hardware and installation." },
     ],
   }),
   component: ContactPage,

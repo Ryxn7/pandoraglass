@@ -26,9 +26,9 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Crystal Glass Co. — Custom Glass, Mirrors & Hardware" },
+      { title: "Pandora Glass Inc. — Custom Glass, Mirrors & Hardware" },
       { name: "description", content: "Custom glass, mirrors, shower enclosures and architectural hardware. Order glass hardware online or request a custom quote." },
-      { property: "og:title", content: "Crystal Glass Co." },
+      { property: "og:title", content: "Pandora Glass Inc." },
       { property: "og:description", content: "Custom glass, mirrors and hardware for showers and railings." },
       { property: "og:type", content: "website" },
     ],

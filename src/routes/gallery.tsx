@@ -11,7 +11,7 @@ type GalleryItem = { id: string; title: string; description: string | null; imag
 export const Route = createFileRoute("/gallery")({
   head: () => ({
     meta: [
-      { title: "Gallery — Crystal Glass Co." },
+      { title: "Gallery — Pandora Glass Inc." },
       { name: "description", content: "Selected projects: glass shower enclosures, custom mirrors, railings and architectural glass installations." },
     ],
   }),

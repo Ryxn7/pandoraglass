@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { formatPrice } from "@/lib/cart";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Crystal Glass Co." }] }),
+  head: () => ({ meta: [{ title: "Admin — Pandora Glass Inc." }] }),
   component: AdminPage,
 });
 

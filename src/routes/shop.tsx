@@ -14,7 +14,7 @@ type Product = {
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { title: "Shop Hardware — Crystal Glass Co." },
+      { title: "Shop Hardware — Pandora Glass Inc." },
       { name: "description", content: "Order glass hardware online: hinges, handles, clamps, U-channels, support bars, spigots, standoffs and more." },
     ],
   }),

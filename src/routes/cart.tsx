@@ -3,7 +3,7 @@ import { useCart, formatPrice } from "@/lib/cart";
 import { Minus, Plus, X } from "lucide-react";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Cart — Crystal Glass Co." }] }),
+  head: () => ({ meta: [{ title: "Cart — Pandora Glass Inc." }] }),
   component: CartPage,
 });
 
