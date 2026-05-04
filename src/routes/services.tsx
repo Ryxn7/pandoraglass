@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "Services — Crystal Glass Co." },
+      { title: "Services — Pandora Glass Inc." },
       { name: "description", content: "Custom glass fabrication, mirrors, shower enclosures, glass railings and architectural hardware installation." },
     ],
   }),

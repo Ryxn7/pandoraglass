@@ -23,7 +23,7 @@ export function SiteLayout() {
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur border-b border-hairline">
         <div className="container-page flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
-            <span className="display text-xl tracking-tight">Crystal Glass Co.</span>
+            <span className="display text-xl tracking-tight">Pandora Glass Inc.</span>
           </Link>
           <nav className="hidden md:flex items-center gap-8">
             {nav.map((n) => (
@@ -73,7 +73,7 @@ export function SiteLayout() {
       <footer className="border-t border-hairline mt-24">
         <div className="container-page py-12 grid md:grid-cols-3 gap-10">
           <div>
-            <div className="display text-xl">Crystal Glass Co.</div>
+            <div className="display text-xl">Pandora Glass Inc.</div>
             <p className="text-sm text-muted-foreground mt-2 max-w-xs">
               Custom glass, mirrors and hardware for showers, railings and architectural projects.
             </p>
@@ -98,7 +98,7 @@ export function SiteLayout() {
         </div>
         <div className="border-t border-hairline">
           <div className="container-page py-5 flex flex-col md:flex-row gap-2 items-center justify-between text-xs text-muted-foreground">
-            <span>© {new Date().getFullYear()} Crystal Glass Co. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} Pandora Glass Inc. All rights reserved.</span>
             <Link to="/auth" className="hover:underline">Admin</Link>
           </div>
         </div>

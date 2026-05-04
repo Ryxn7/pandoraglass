@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Crystal Glass Co." }] }),
+  head: () => ({ meta: [{ title: "Sign in — Pandora Glass Inc." }] }),
   component: AuthPage,
 });
 
