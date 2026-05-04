@@ -37,19 +37,19 @@ function ContactPage() {
         <dl className="space-y-5 text-sm">
           <div>
             <dt className="eyebrow mb-1">Email</dt>
-            <dd>info@crystalglass.co</dd>
+            <dd>​pandoraglassinc@gmail.com</dd>
           </div>
           <div>
             <dt className="eyebrow mb-1">Phone</dt>
-            <dd>(555) 010-2240</dd>
+            <dd>(416) 804-7306</dd>
           </div>
           <div>
             <dt className="eyebrow mb-1">Showroom</dt>
-            <dd>1242 Glassworks Ave<br />Suite 14, City</dd>
+            <dd>42 Lepage Court<br />North York, ON</dd>
           </div>
           <div>
             <dt className="eyebrow mb-1">Hours</dt>
-            <dd>Mon – Fri · 8am – 5pm</dd>
+            <dd>Mon – Fri · 9am – 5pm</dd>
           </div>
         </dl>
       </div>

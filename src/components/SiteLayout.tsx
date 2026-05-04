@@ -88,11 +88,12 @@ export function SiteLayout() {
             </ul>
           </div>
           <div>
-            <div className="eyebrow mb-3">Contact</div>
+            <div className="eyebrow mb-3">CONTACT</div>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>info@crystalglass.co</li>
-              <li>(555) 010-2240</li>
-              <li>Mon–Fri · 8am – 5pm</li>
+              <li className="whitespace-pre-line">​pandoraglassinc@gmail.com</li>
+              <li>(416) 804-7306</li>
+              <li>Mon – Fri · 9am – 5pm</li>
+              <li>42 Lepage Court, North York, ON</li>
             </ul>
           </div>
         </div>
