@@ -97,8 +97,8 @@ function Index() {
         </div>
         <div className="grid md:grid-cols-3 gap-6">
           {[
-            { src: railingImg, label: "Rooftop Glass Railing" },
-            { src: mirrorImg, label: "Vanity Mirror" },
+            { src: railingImg, label: "Glass Railing" },
+            { src: mirrorImg, label: "Mirror" },
             { src: storefrontImg, label: "Glass Storefront" },
           ].map((g) => (
             <figure key={g.label} className="group">
