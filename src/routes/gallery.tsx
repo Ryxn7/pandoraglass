@@ -20,8 +20,8 @@ export const Route = createFileRoute("/gallery")({
 
 const fallback: GalleryItem[] = [
   { id: "1", title: "Frameless Shower Enclosure", description: "Marble bathroom, chrome hinges and support bar.", image_url: heroImg, category: "Shower" },
-  { id: "2", title: "Rooftop Glass Railing", description: "Stainless spigots, polished handrail.", image_url: railingImg, category: "Railing" },
-  { id: "3", title: "Vanity Mirror", description: "Polished-edge mirror with thin frame.", image_url: mirrorImg, category: "Mirror" },
+  { id: "2", title: "Glass Railing", description: "Stainless spigots, polished handrail.", image_url: railingImg, category: "Railing" },
+  { id: "3", title: "Mirror", description: "Polished-edge mirror with thin frame.", image_url: mirrorImg, category: "Mirror" },
   { id: "4", title: "Glass Storefront", description: "Black mullion entry system.", image_url: storefrontImg, category: "Architectural" },
 ];
 
