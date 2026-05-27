@@ -16,6 +16,7 @@ export const Route = createFileRoute("/quote")({
 });
 
 function QuotePage() {
+  const sendConfirm = useServerFn(sendQuoteConfirmation);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
@@ -26,9 +27,11 @@ function QuotePage() {
     e.preventDefault();
     setSubmitting(true);
     const { error } = await supabase.from("quote_requests").insert(form);
+    if (error) { setSubmitting(false); toast.error("Could not submit. Try again."); return; }
+    // Fire-and-log: never block UX on email delivery
+    sendConfirm({ data: form }).catch((err) => console.error("confirmation email failed", err));
     setSubmitting(false);
-    if (error) { toast.error("Could not submit. Try again."); return; }
-    toast.success("Quote request sent. We'll be in touch.");
+    toast.success("Quote request sent. Check your email for confirmation.");
     setForm({ name: "", email: "", phone: "", project_type: "", dimensions: "", details: "" });
   }
 
