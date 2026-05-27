@@ -1,25 +1,25 @@
-## Goal
-Send a confirmation email to the customer via Resend when they submit the Request a Quote form, including a summary of their submission.
+## 1. Internal "new quote" notification email
 
-## Steps
+When a customer submits the quote form, also send a second email to **`pandoraglassinc@gmail.com`** (confirm this is the right inbox — say the word if you want a different one) with the full quote details so you're notified of every new lead.
 
-1. **Add `RESEND_API_KEY` secret** to the project (secure prompt — you paste the value from your Resend dashboard).
+**How it'll work:**
+- Reuse the existing `sendQuoteConfirmation` Resend setup in `src/lib/email.functions.ts`.
+- Add a second server function `sendQuoteNotification` that sends to your inbox with subject like `"New quote request from {customer name}"` and a body containing name, email, phone, project type, dimensions, and details — plus a `reply_to` set to the customer's email so you can hit Reply and respond directly.
+- In `src/routes/quote.tsx`, after the DB insert, fire both emails in parallel (`Promise.allSettled`) — neither one blocks the success toast.
+- Sender stays `noreply@pandoraglass.ca` (same verified domain — no new DNS work).
 
-2. **Create a server function** `src/lib/email.functions.ts` with `sendQuoteConfirmation`:
-   - Uses `createServerFn` (POST), validates input with Zod (name, email, project_type, dimensions, details).
-   - Calls Resend's REST API directly (`https://api.resend.com/emails`) with `Authorization: Bearer ${process.env.RESEND_API_KEY}`.
-   - `from: "Pandora Glass <noreply@pandoraglass.ca>"`, `to: [customer email]`, subject `"We received your quote request"`, branded HTML body summarizing their submission.
-   - Returns `{ ok: true }` or `{ ok: false, error }` — never throws to the client, so a Resend failure doesn't break the form.
+## 2. Fix admin email verification
 
-3. **Wire it into `src/routes/quote.tsx`**:
-   - After the successful `supabase.from("quote_requests").insert(...)`, call `sendQuoteConfirmation` via `useServerFn`.
-   - Email failure is logged but does not block the success toast (quote is still saved).
+The "Verify Email" button in the screenshot is failing because the redirect link points back at the preview URL and the auth callback isn't reliably catching it. Since admin signup is one-time and locked down (admin role is granted via the `user_roles` table, not by signing up), the simplest, safest fix is to **disable email confirmation for signups**.
 
-4. **(Optional) Internal notification** — also send a copy to `your email` so you know a quote came in. Tell me yes/no.
+**Steps:**
+1. Turn off "Confirm email" in Supabase auth config (`auto_confirm_email: true`).
+2. You sign up again at `/auth` with `pandoraglassinc@gmail.com` — you'll be logged in immediately, no email click needed.
+3. I'll then run a one-line DB insert to grant that user the `admin` role in `user_roles`.
+4. You can log in at `/auth` and reach `/admin`.
 
-## Prerequisite you handle
-- Verify `pandoraglass.ca` (or a subdomain like `send.pandoraglass.ca`) in your Resend dashboard and add the DNS records they give you. Until that's verified, Resend will reject sends from `noreply@pandoraglass.ca`. For testing before DNS is done, we can temporarily use `onboarding@resend.dev` as the sender.
+**Why this is fine here:** signups aren't exposed publicly as a feature — the `/auth` page is only used by you to access admin. The admin role itself is the real gate, and that's controlled server-side via RLS + `has_role()`.
 
-## Not included
-- Auth/order confirmation emails (only the quote form for now).
-- Switching to Lovable's built-in email system (you explicitly chose Resend).
+## What I need from you to proceed
+- Confirm the notification inbox (`pandoraglassinc@gmail.com` or something else).
+- Confirm you're OK with disabling email confirmation (recommended).

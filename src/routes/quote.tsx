@@ -3,7 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { sendQuoteConfirmation } from "@/lib/email.functions";
+import { sendQuoteConfirmation, sendQuoteNotification } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/quote")({
   head: () => ({
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/quote")({
 
 function QuotePage() {
   const sendConfirm = useServerFn(sendQuoteConfirmation);
+  const sendNotify = useServerFn(sendQuoteNotification);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
@@ -29,7 +30,10 @@ function QuotePage() {
     const { error } = await supabase.from("quote_requests").insert(form);
     if (error) { setSubmitting(false); toast.error("Could not submit. Try again."); return; }
     // Fire-and-log: never block UX on email delivery
-    sendConfirm({ data: form }).catch((err) => console.error("confirmation email failed", err));
+    Promise.allSettled([
+      sendConfirm({ data: form }),
+      sendNotify({ data: form }),
+    ]).then((results) => results.forEach((r) => r.status === "rejected" && console.error("email failed", r.reason)));
     setSubmitting(false);
     toast.success("Quote request sent. Check your email for confirmation.");
     setForm({ name: "", email: "", phone: "", project_type: "", dimensions: "", details: "" });
