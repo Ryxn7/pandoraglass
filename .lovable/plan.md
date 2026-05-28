@@ -1,40 +1,37 @@
-## 1. Grant admin to pandoraglassinc@gmail.com
+## Checkout emails + order ID
 
-Your "Claim admin" button is failing because the `user_roles` table's insert policy only lets existing admins add roles — and there are zero admins yet, so no one can self-promote through the UI. The toast you see ("new row violates row-level security policy for table user_roles") confirms this.
+Mirror the quote-form email setup on `/checkout`, and include a real order ID in both the database insert response and the emails.
 
-I'll fix it by inserting the admin role directly for your user (`16e135df-0f87-42f2-9731-d2780739bba1`) via a privileged DB write. After that, refresh `/admin` and you'll see the full dashboard (Products, Categories, Gallery, Orders, Quotes, Messages).
+### Changes
 
-The "Claim admin (first-user only)" button on the page is now dead weight given this policy — I'll leave it as-is for now since you only need to bootstrap once, but we can remove it later.
+**1. `src/routes/checkout.tsx`**
+- Change the insert to `.insert({...}).select('id, created_at').single()` so we get the new order's UUID back.
+- After a successful insert, fire two emails in parallel (fire-and-log, never block UX), then clear cart / toast / redirect — same pattern as `quote.tsx`.
 
-## 2. What happens at `/checkout` → "Submit order"
+**2. `src/lib/email.functions.ts` — add two server fns**
 
-Currently, clicking **Submit order** does this (no admin required — it works for any visitor):
+`sendOrderConfirmation` (to customer):
+- Subject: `Order #<short-id> received — Pandora Glass Inc.`
+- Body: thank-you, short order ID, itemized table (name × qty, line total), subtotal, fulfillment (pickup or shipping address), notes if any, "we'll invoice you to confirm" line.
 
-1. Inserts a row into the `orders` table with: customer name/email/phone, fulfillment (pickup or ship), shipping address, the cart items (as JSON), subtotal, and notes. Status is set to `pending`.
-2. Clears the cart.
-3. Shows a green toast: *"Order received. We'll be in touch shortly."*
-4. Redirects you to the homepage `/`.
+`sendOrderNotification` (to `pandoraglassinc@gmail.com`):
+- Subject: `New order #<short-id> — $<total> — <customer name>`
+- `reply_to: customer_email`
+- Body: customer contact info, fulfillment + address, itemized table, subtotal, notes.
 
-That's it. There is **no email sent** on checkout right now (unlike the quote form, which sends both a customer confirmation and an internal notification to you). There's also no payment — the page text says *"Online card payment is being set up — for now we'll invoice you to confirm."*
+Both validated with Zod (name, email, phone?, fulfillment, address?, notes?, items[], subtotal_cents, order_id, created_at). Same Resend sender (`noreply@pandoraglass.ca`), same API key, no new secrets.
 
-Once you're admin, every submitted order shows up under **Admin → Orders**, where you can change status (pending / confirmed / shipped / completed / cancelled).
+### Order ID format
+- Database keeps the full UUID (`orders.id`).
+- Display ID in emails = first 8 chars of the UUID, uppercased, e.g. `#A1B2C3D4`. Short, readable, professional, no schema change needed.
+- If you'd rather have sequential numbers (`#1001`, `#1002`…), say the word — that needs a small migration to add an auto-incrementing `order_number` column.
 
-### "Nothing happens when I click Submit order"
+### Behavior on email failure
+Order still saved, cart still cleared, user still sees success toast. Errors logged server-side only (matches quote flow).
 
-A few likely causes — I'd like to confirm which one before changing anything:
+### Out of scope
+- Stripe / online payment
+- Sequential numeric order numbers (UUID short-code unless you ask otherwise)
+- Admin dashboard link in the internal email
 
-- **Cart is empty.** The button is wired to do nothing when `items.length === 0`. If your cart is empty you'd just see the empty-cart screen instead of the form.
-- **A required field is blank.** Name, email, and (if shipping) address are required — the browser silently focuses the empty field instead of submitting.
-- **An RLS / network error is being swallowed.** Possible but unlikely — the `orders` insert policy allows anyone.
-
-## Plan
-
-1. **Insert admin role** for `pandoraglassinc@gmail.com` directly in the database (one row in `user_roles`).
-2. **Verify** by asking you to refresh `/admin` and confirm you see the dashboard.
-3. **Diagnose checkout** only if it's still not working after you add an item to cart and fill all required fields — I'll check console + network in the preview to see what's actually happening.
-
-## Optional follow-ups (not in this plan unless you want them)
-
-- Send a customer confirmation email + internal notification email on checkout, mirroring the quote form.
-- Remove the now-useless "Claim admin (first-user only)" button from `/admin`.
-- Wire up real payment (Stripe) when you're ready.
+Approve and I'll build it.
