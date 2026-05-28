@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useCart, formatPrice } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { sendOrderConfirmation, sendOrderNotification } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "Checkout — Pandora Glass Inc." }] }),
@@ -12,6 +14,8 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
   const { items, subtotalCents, clear } = useCart();
   const navigate = useNavigate();
+  const sendConfirm = useServerFn(sendOrderConfirmation);
+  const sendNotify = useServerFn(sendOrderNotification);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     customer_name: "", customer_email: "", customer_phone: "",
@@ -25,25 +29,42 @@ function CheckoutPage() {
     e.preventDefault();
     if (items.length === 0) return;
     setSubmitting(true);
-    const { error } = await supabase.from("orders").insert({
+    const orderItems = items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price_cents: i.price_cents }));
+    const { data: inserted, error } = await supabase.from("orders").insert({
       customer_name: form.customer_name,
       customer_email: form.customer_email,
       customer_phone: form.customer_phone || null,
       fulfillment: form.fulfillment,
       shipping_address: form.fulfillment === "ship" ? form.shipping_address : null,
-      items: items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price_cents: i.price_cents })),
+      items: orderItems,
       subtotal_cents: subtotalCents,
       total_cents: subtotalCents,
       notes: form.notes || null,
       status: "pending",
-    });
+    }).select("id").single();
     setSubmitting(false);
-    if (error) {
+    if (error || !inserted) {
       toast.error("Could not submit order. Please try again.");
       return;
     }
+    const emailPayload = {
+      order_id: inserted.id,
+      customer_name: form.customer_name,
+      customer_email: form.customer_email,
+      customer_phone: form.customer_phone || null,
+      fulfillment: form.fulfillment,
+      shipping_address: form.fulfillment === "ship" ? form.shipping_address : null,
+      notes: form.notes || null,
+      items: orderItems,
+      subtotal_cents: subtotalCents,
+    };
+    Promise.allSettled([
+      sendConfirm({ data: emailPayload }),
+      sendNotify({ data: emailPayload }),
+    ]).then((results) => results.forEach((r) => r.status === "rejected" && console.error("order email failed", r.reason)));
     clear();
-    toast.success("Order received. We'll be in touch shortly.");
+    const sid = inserted.id.replace(/-/g, "").slice(0, 8).toUpperCase();
+    toast.success(`Order #${sid} received. Check your email for confirmation.`);
     navigate({ to: "/" });
   }
 
