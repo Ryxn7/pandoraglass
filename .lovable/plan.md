@@ -1,25 +1,40 @@
-## 1. Internal "new quote" notification email
+## 1. Grant admin to pandoraglassinc@gmail.com
 
-When a customer submits the quote form, also send a second email to **`pandoraglassinc@gmail.com`** (confirm this is the right inbox — say the word if you want a different one) with the full quote details so you're notified of every new lead.
+Your "Claim admin" button is failing because the `user_roles` table's insert policy only lets existing admins add roles — and there are zero admins yet, so no one can self-promote through the UI. The toast you see ("new row violates row-level security policy for table user_roles") confirms this.
 
-**How it'll work:**
-- Reuse the existing `sendQuoteConfirmation` Resend setup in `src/lib/email.functions.ts`.
-- Add a second server function `sendQuoteNotification` that sends to your inbox with subject like `"New quote request from {customer name}"` and a body containing name, email, phone, project type, dimensions, and details — plus a `reply_to` set to the customer's email so you can hit Reply and respond directly.
-- In `src/routes/quote.tsx`, after the DB insert, fire both emails in parallel (`Promise.allSettled`) — neither one blocks the success toast.
-- Sender stays `noreply@pandoraglass.ca` (same verified domain — no new DNS work).
+I'll fix it by inserting the admin role directly for your user (`16e135df-0f87-42f2-9731-d2780739bba1`) via a privileged DB write. After that, refresh `/admin` and you'll see the full dashboard (Products, Categories, Gallery, Orders, Quotes, Messages).
 
-## 2. Fix admin email verification
+The "Claim admin (first-user only)" button on the page is now dead weight given this policy — I'll leave it as-is for now since you only need to bootstrap once, but we can remove it later.
 
-The "Verify Email" button in the screenshot is failing because the redirect link points back at the preview URL and the auth callback isn't reliably catching it. Since admin signup is one-time and locked down (admin role is granted via the `user_roles` table, not by signing up), the simplest, safest fix is to **disable email confirmation for signups**.
+## 2. What happens at `/checkout` → "Submit order"
 
-**Steps:**
-1. Turn off "Confirm email" in Supabase auth config (`auto_confirm_email: true`).
-2. You sign up again at `/auth` with `pandoraglassinc@gmail.com` — you'll be logged in immediately, no email click needed.
-3. I'll then run a one-line DB insert to grant that user the `admin` role in `user_roles`.
-4. You can log in at `/auth` and reach `/admin`.
+Currently, clicking **Submit order** does this (no admin required — it works for any visitor):
 
-**Why this is fine here:** signups aren't exposed publicly as a feature — the `/auth` page is only used by you to access admin. The admin role itself is the real gate, and that's controlled server-side via RLS + `has_role()`.
+1. Inserts a row into the `orders` table with: customer name/email/phone, fulfillment (pickup or ship), shipping address, the cart items (as JSON), subtotal, and notes. Status is set to `pending`.
+2. Clears the cart.
+3. Shows a green toast: *"Order received. We'll be in touch shortly."*
+4. Redirects you to the homepage `/`.
 
-## What I need from you to proceed
-- Confirm the notification inbox (`pandoraglassinc@gmail.com` or something else).
-- Confirm you're OK with disabling email confirmation (recommended).
+That's it. There is **no email sent** on checkout right now (unlike the quote form, which sends both a customer confirmation and an internal notification to you). There's also no payment — the page text says *"Online card payment is being set up — for now we'll invoice you to confirm."*
+
+Once you're admin, every submitted order shows up under **Admin → Orders**, where you can change status (pending / confirmed / shipped / completed / cancelled).
+
+### "Nothing happens when I click Submit order"
+
+A few likely causes — I'd like to confirm which one before changing anything:
+
+- **Cart is empty.** The button is wired to do nothing when `items.length === 0`. If your cart is empty you'd just see the empty-cart screen instead of the form.
+- **A required field is blank.** Name, email, and (if shipping) address are required — the browser silently focuses the empty field instead of submitting.
+- **An RLS / network error is being swallowed.** Possible but unlikely — the `orders` insert policy allows anyone.
+
+## Plan
+
+1. **Insert admin role** for `pandoraglassinc@gmail.com` directly in the database (one row in `user_roles`).
+2. **Verify** by asking you to refresh `/admin` and confirm you see the dashboard.
+3. **Diagnose checkout** only if it's still not working after you add an item to cart and fill all required fields — I'll check console + network in the preview to see what's actually happening.
+
+## Optional follow-ups (not in this plan unless you want them)
+
+- Send a customer confirmation email + internal notification email on checkout, mirroring the quote form.
+- Remove the now-useless "Claim admin (first-user only)" button from `/admin`.
+- Wire up real payment (Stripe) when you're ready.
