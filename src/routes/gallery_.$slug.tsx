@@ -64,7 +64,7 @@ const FALLBACK_ITEMS: Record<string, Item[]> = {
   ],
 };
 
-export const Route = createFileRoute("/gallery/$slug")({
+export const Route = createFileRoute("/gallery_/$slug")({
   head: ({ params }) => {
     const c = FALLBACK_COLLECTIONS[params.slug];
     const title = c ? `${c.title} — Pandora Glass Inc.` : "Project Collection — Pandora Glass Inc.";
