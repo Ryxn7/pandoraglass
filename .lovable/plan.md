@@ -1,37 +1,73 @@
-## Checkout emails + order ID
+# Plan: Grander homepage, scroll animations, clickable gallery collections
 
-Mirror the quote-form email setup on `/checkout`, and include a real order ID in both the database insert response and the emails.
+Three things, one pass.
 
-### Changes
+## 1. Grander homepage hero
 
-**1. `src/routes/checkout.tsx`**
-- Change the insert to `.insert({...}).select('id, created_at').single()` so we get the new order's UUID back.
-- After a successful insert, fire two emails in parallel (fire-and-log, never block UX), then clear cart / toast / redirect — same pattern as `quote.tsx`.
+Replace the current split hero (text left / image right) with a **full-bleed cinematic hero**:
+- Large image fills the viewport (~85vh on desktop, ~70vh on mobile), edge-to-edge.
+- Dark gradient overlay (bottom → top) so headline reads cleanly on the photo.
+- Headline + eyebrow + CTAs sit over the bottom-left of the image.
+- Subtle slow zoom-in ("Ken Burns" effect) on the hero image — gentle, ~20s loop.
+- Down-arrow scroll indicator at the bottom that gently bobs.
 
-**2. `src/lib/email.functions.ts` — add two server fns**
+The rest of the page (Capabilities, Recent Projects, CTA) stays but gains scroll-reveal motion (see #2).
 
-`sendOrderConfirmation` (to customer):
-- Subject: `Order #<short-id> received — Pandora Glass Inc.`
-- Body: thank-you, short order ID, itemized table (name × qty, line total), subtotal, fulfillment (pickup or shipping address), notes if any, "we'll invoice you to confirm" line.
+## 2. Scroll animations across the site
 
-`sendOrderNotification` (to `pandoraglassinc@gmail.com`):
-- Subject: `New order #<short-id> — $<total> — <customer name>`
-- `reply_to: customer_email`
-- Body: customer contact info, fulfillment + address, itemized table, subtotal, notes.
+Add a lightweight reusable `<Reveal>` component using IntersectionObserver (no new libraries — pure React + CSS keyframes already defined in our system):
+- Fades + slides elements in as they enter the viewport.
+- Variants: `fade-up`, `fade-in`, `scale-in`, with staggered delays for grids.
+- Applied to: capabilities cards, gallery thumbnails (staggered), CTA section, gallery page items.
 
-Both validated with Zod (name, email, phone?, fulfillment, address?, notes?, items[], subtotal_cents, order_id, created_at). Same Resend sender (`noreply@pandoraglass.ca`), same API key, no new secrets.
+Also add a **parallax effect** on the homepage hero image (image translates slower than the page on scroll) for that "grand" feel.
 
-### Order ID format
-- Database keeps the full UUID (`orders.id`).
-- Display ID in emails = first 8 chars of the UUID, uppercased, e.g. `#A1B2C3D4`. Short, readable, professional, no schema change needed.
-- If you'd rather have sequential numbers (`#1001`, `#1002`…), say the word — that needs a small migration to add an auto-incrementing `order_number` column.
+All animations respect `prefers-reduced-motion`.
 
-### Behavior on email failure
-Order still saved, cart still cleared, user still sees success toast. Errors logged server-side only (matches quote flow).
+## 3. Clickable gallery collections
 
-### Out of scope
-- Stripe / online payment
-- Sequential numeric order numbers (UUID short-code unless you ask otherwise)
-- Admin dashboard link in the internal email
+Right now `gallery_items` is a flat list of one image per category. We need **collections** — clicking "Frameless Showers" opens a page showing many shower project photos.
+
+### Schema change (one migration)
+
+New table `gallery_collections`:
+- `slug` (e.g. `frameless-showers`, `glass-railings`, `mirrors`, `storefronts`)
+- `title`, `description`, `cover_image_url`, `sort_order`
+
+Add `collection_slug` (nullable text) to existing `gallery_items` so each photo belongs to a collection.
+
+Seed 4 starter collections matching the current categories, and reassign the existing fallback images as their covers.
+
+### Routes
+
+- `/gallery` — grid of **collections** (cover image + title). Clicking a card goes to…
+- `/gallery/$slug` — collection detail page: hero header (collection title + description) + grid of all `gallery_items` in that collection. Click an image → lightbox modal (full-size view, arrow keys / swipe to navigate).
+
+### Homepage link-through
+
+The "Recent projects" strip on the homepage currently shows 3 hardcoded images. Make each one a `<Link to="/gallery/$slug">` pointing at its matching collection (Railings, Mirrors, Storefronts), so clicking goes straight into that collection's full photo set — exactly like you described.
+
+### Admin (out of scope for now, but flagged)
+
+You don't have a way to upload new photos to collections yet. Two options when you're ready:
+- **Simple:** I add a small "Gallery" panel to `/admin` where you can create collections and upload photos directly (uses Lovable Cloud storage).
+- **Manual:** for now you can add rows via the database, but that's clunky.
+
+Say the word and I'll add the admin upload UI in a follow-up.
+
+## Files touched
+
+- **Migration**: create `gallery_collections`, alter `gallery_items` to add `collection_slug`, seed 4 collections with the existing fallback images as covers.
+- **New** `src/components/Reveal.tsx` — scroll-reveal wrapper.
+- **New** `src/components/Lightbox.tsx` — image modal for collection pages.
+- **New** `src/routes/gallery.$slug.tsx` — collection detail page.
+- **Edit** `src/routes/index.tsx` — full-bleed cinematic hero, parallax, reveal animations, link gallery strip to collection routes.
+- **Edit** `src/routes/gallery.tsx` — show collections instead of flat items, reveal animations.
+- **Edit** `src/styles.css` — keyframes for ken-burns, parallax helpers, reveal transitions, respect `prefers-reduced-motion`.
+
+## Out of scope (say the word)
+- Stock photography sourcing — I'll reuse your existing 4 images as collection covers and as the only items in each collection until you upload more.
+- Admin upload UI (see above).
+- Replacing the hero image — I'll use your existing `hero-shower.jpg`. If you want a different / higher-res hero photo, upload it and I'll swap.
 
 Approve and I'll build it.
