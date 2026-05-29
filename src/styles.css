@@ -127,3 +127,41 @@
   }
   .inp:focus { border-color: var(--foreground); }
 }
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal[data-variant="fade-in"] { transform: none; }
+.reveal[data-variant="scale-in"] { transform: scale(0.96); }
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cinematic hero animations */
+@keyframes ken-burns {
+  0%   { transform: scale(1.05) translate(0, 0); }
+  50%  { transform: scale(1.12) translate(-1.5%, -1%); }
+  100% { transform: scale(1.05) translate(0, 0); }
+}
+.animate-ken-burns {
+  animation: ken-burns 28s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50%      { transform: translateY(6px); opacity: 1; }
+}
+.animate-bob {
+  animation: bob 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .animate-ken-burns, .animate-bob { animation: none !important; }
+}

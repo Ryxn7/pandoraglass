@@ -71,9 +71,43 @@ export type Database = {
         }
         Relationships: []
       }
+      gallery_collections: {
+        Row: {
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          id: string
+          slug: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          slug: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          slug?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gallery_items: {
         Row: {
           category: string | null
+          collection_slug: string | null
           created_at: string
           description: string | null
           id: string
@@ -84,6 +118,7 @@ export type Database = {
         }
         Insert: {
           category?: string | null
+          collection_slug?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -94,6 +129,7 @@ export type Database = {
         }
         Update: {
           category?: string | null
+          collection_slug?: string | null
           created_at?: string
           description?: string | null
           id?: string
