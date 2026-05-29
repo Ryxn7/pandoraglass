@@ -65,7 +65,7 @@ function Index() {
           <Reveal className="max-w-3xl text-white">
             <div className="eyebrow mb-6 text-white/70">Est. — Custom Glass &amp; Hardware</div>
             <h1 className="display text-5xl md:text-7xl lg:text-8xl leading-[0.95] text-white">
-              Glass, refined to the millimeter.
+              Where precision meets professional excellence.
             </h1>
             <p className="mt-6 text-base md:text-lg text-white/80 max-w-xl">
               Custom shower enclosures, mirrors, railings and architectural glass — paired with
