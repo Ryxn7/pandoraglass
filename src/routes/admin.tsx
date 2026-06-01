@@ -9,7 +9,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "products" | "categories" | "gallery" | "orders" | "quotes" | "messages";
+type Tab = "products" | "categories" | "gallery" | "collections" | "orders" | "quotes" | "messages";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -83,7 +83,7 @@ function AdminPage() {
       </div>
 
       <div className="border-b border-hairline flex gap-6 overflow-x-auto">
-        {(["products", "categories", "gallery", "orders", "quotes", "messages"] as Tab[]).map((t) => (
+        {(["products", "categories", "gallery", "collections", "orders", "quotes", "messages"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`py-3 text-sm whitespace-nowrap capitalize ${tab === t ? "border-b-2 border-foreground -mb-px font-medium" : "text-muted-foreground"}`}>
             {t}
@@ -95,6 +95,7 @@ function AdminPage() {
         {tab === "products" && <ProductsAdmin />}
         {tab === "categories" && <CategoriesAdmin />}
         {tab === "gallery" && <GalleryAdmin />}
+        {tab === "collections" && <CollectionsAdmin />}
         {tab === "orders" && <OrdersList />}
         {tab === "quotes" && <QuotesList />}
         {tab === "messages" && <MessagesList />}
@@ -279,8 +280,15 @@ function CategoriesAdmin() {
 /* ---------- Gallery ---------- */
 function GalleryAdmin() {
   const [items, setItems] = useState<any[]>([]);
+  const [collections, setCollections] = useState<any[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
-  const load = () => supabase.from("gallery_items").select("*").order("sort_order").then(({ data }) => setItems(data ?? []));
+  async function load() {
+    const [{ data: items }, { data: cols }] = await Promise.all([
+      supabase.from("gallery_items").select("*").order("sort_order"),
+      supabase.from("gallery_collections").select("*").order("sort_order"),
+    ]);
+    setItems(items ?? []); setCollections(cols ?? []);
+  }
   useEffect(() => { load(); }, []);
   const [uploading, setUploading] = useState(false);
   async function upload(file: File) {
@@ -293,7 +301,8 @@ function GalleryAdmin() {
     setUploading(false);
   }
   async function save(f: any) {
-    const { error } = f.id ? await supabase.from("gallery_items").update(f).eq("id", f.id) : await supabase.from("gallery_items").insert(f);
+    const payload = { ...f, collection_slug: f.collection_slug || null };
+    const { error } = f.id ? await supabase.from("gallery_items").update(payload).eq("id", f.id) : await supabase.from("gallery_items").insert(payload);
     if (error) return toast.error(error.message);
     setEditing(null); load();
   }
@@ -304,15 +313,20 @@ function GalleryAdmin() {
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-sm font-medium">Gallery</h2>
-        <button onClick={() => setEditing({ title: "", description: "", image_url: "", category: "", sort_order: 0 })} className="bg-foreground text-background px-4 py-2 text-xs">Add item</button>
+        <h2 className="text-sm font-medium">Gallery items</h2>
+        <button onClick={() => setEditing({ title: "", description: "", image_url: "", category: "", collection_slug: collections[0]?.slug ?? "", sort_order: 0 })} className="bg-foreground text-background px-4 py-2 text-xs">Add item</button>
       </div>
+      {collections.length === 0 && (
+        <div className="mb-4 p-3 border border-hairline text-xs text-muted-foreground">
+          Create a collection first in the <b>Collections</b> tab so you can group photos (e.g. Frameless Showers).
+        </div>
+      )}
       <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
         {items.map((g) => (
           <div key={g.id} className="border border-hairline p-3">
             {g.image_url && <img src={g.image_url} alt="" className="w-full aspect-square object-cover" />}
             <div className="text-sm font-medium mt-2">{g.title}</div>
-            <div className="text-xs text-muted-foreground">{g.category}</div>
+            <div className="text-xs text-muted-foreground">{g.collection_slug || g.category || "—"}</div>
             <div className="flex gap-3 mt-2">
               <button onClick={() => setEditing(g)} className="text-xs underline">Edit</button>
               <button onClick={() => del(g.id)} className="text-xs text-destructive underline">Delete</button>
@@ -325,7 +339,12 @@ function GalleryAdmin() {
           <form onSubmit={(e) => { e.preventDefault(); save(editing); }} className="bg-background w-full max-w-lg border border-hairline p-6 space-y-4 max-h-[90vh] overflow-auto">
             <h3 className="display text-xl">{editing.id ? "Edit" : "New"} gallery item</h3>
             <Row label="Title"><input required className="inp" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} /></Row>
-            <Row label="Category"><input className="inp" value={editing.category ?? ""} onChange={(e) => setEditing({ ...editing, category: e.target.value })} /></Row>
+            <Row label="Collection">
+              <select className="inp" value={editing.collection_slug ?? ""} onChange={(e) => setEditing({ ...editing, collection_slug: e.target.value })}>
+                <option value="">(none)</option>
+                {collections.map((c: any) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+              </select>
+            </Row>
             <Row label="Description"><textarea className="inp" value={editing.description ?? ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></Row>
             <Row label="Image">
               <input className="inp" placeholder="URL or upload below" value={editing.image_url ?? ""} onChange={(e) => setEditing({ ...editing, image_url: e.target.value })} />
@@ -334,6 +353,75 @@ function GalleryAdmin() {
               {editing.image_url && <img src={editing.image_url} alt="" className="mt-2 h-24 object-cover" />}
             </Row>
             <Row label="Sort order"><input type="number" className="inp" value={editing.sort_order} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} /></Row>
+            <div className="flex justify-end gap-3"><button type="button" onClick={() => setEditing(null)}>Cancel</button><button className="bg-foreground text-background px-4 py-2 text-sm">Save</button></div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Collections ---------- */
+function CollectionsAdmin() {
+  const [items, setItems] = useState<any[]>([]);
+  const [editing, setEditing] = useState<any | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const load = () => supabase.from("gallery_collections").select("*").order("sort_order").then(({ data }) => setItems(data ?? []));
+  useEffect(() => { load(); }, []);
+  async function upload(file: File) {
+    setUploading(true);
+    const path = `collections/${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from("media").upload(path, file);
+    if (error) { toast.error(error.message); setUploading(false); return; }
+    const { data } = supabase.storage.from("media").getPublicUrl(path);
+    setEditing((x: any) => ({ ...x, cover_image_url: data.publicUrl }));
+    setUploading(false);
+  }
+  async function save(f: any) {
+    const payload = { ...f, sort_order: Number(f.sort_order) || 0 };
+    const { error } = f.id ? await supabase.from("gallery_collections").update(payload).eq("id", f.id) : await supabase.from("gallery_collections").insert(payload);
+    if (error) return toast.error(error.message);
+    toast.success("Saved"); setEditing(null); load();
+  }
+  async function del(id: string) {
+    if (!confirm("Delete this collection? Photos inside will become uncategorized.")) return;
+    const { error } = await supabase.from("gallery_collections").delete().eq("id", id);
+    if (error) toast.error(error.message); else load();
+  }
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-sm font-medium">Collections ({items.length})</h2>
+        <button onClick={() => setEditing({ slug: "", title: "", description: "", cover_image_url: "", sort_order: 0 })} className="bg-foreground text-background px-4 py-2 text-xs">Add collection</button>
+      </div>
+      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {items.map((c) => (
+          <div key={c.id} className="border border-hairline p-3">
+            {c.cover_image_url && <img src={c.cover_image_url} alt="" className="w-full aspect-[4/3] object-cover" />}
+            <div className="text-sm font-medium mt-2">{c.title}</div>
+            <div className="text-xs text-muted-foreground">/{c.slug}</div>
+            <div className="flex gap-3 mt-2">
+              <button onClick={() => setEditing(c)} className="text-xs underline">Edit</button>
+              <button onClick={() => del(c.id)} className="text-xs text-destructive underline">Delete</button>
+            </div>
+          </div>
+        ))}
+        {items.length === 0 && <div className="col-span-full p-6 text-center text-sm text-muted-foreground border border-dashed border-hairline">No collections yet.</div>}
+      </div>
+      {editing && (
+        <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4 overflow-auto">
+          <form onSubmit={(e) => { e.preventDefault(); save(editing); }} className="bg-background w-full max-w-lg border border-hairline p-6 space-y-4 max-h-[90vh] overflow-auto">
+            <h3 className="display text-xl">{editing.id ? "Edit" : "New"} collection</h3>
+            <Row label="Title"><input required className="inp" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} /></Row>
+            <Row label="Slug (e.g. frameless-showers)"><input required className="inp" value={editing.slug} onChange={(e) => setEditing({ ...editing, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} /></Row>
+            <Row label="Description"><textarea className="inp" value={editing.description ?? ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></Row>
+            <Row label="Cover image">
+              <input className="inp" placeholder="URL or upload below" value={editing.cover_image_url ?? ""} onChange={(e) => setEditing({ ...editing, cover_image_url: e.target.value })} />
+              <input type="file" accept="image/*" className="mt-2 text-xs" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+              {uploading && <div className="text-xs mt-1">Uploading…</div>}
+              {editing.cover_image_url && <img src={editing.cover_image_url} alt="" className="mt-2 h-24 object-cover" />}
+            </Row>
+            <Row label="Sort order"><input type="number" className="inp" value={editing.sort_order} onChange={(e) => setEditing({ ...editing, sort_order: e.target.value })} /></Row>
             <div className="flex justify-end gap-3"><button type="button" onClick={() => setEditing(null)}>Cancel</button><button className="bg-foreground text-background px-4 py-2 text-sm">Save</button></div>
           </form>
         </div>
