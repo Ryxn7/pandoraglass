@@ -42,9 +42,9 @@ function QuotePage() {
   return (
     <div className="container-page py-16 md:py-24 max-w-3xl">
       <div className="eyebrow mb-4">Quote</div>
-      <h1 className="display text-4xl md:text-6xl leading-[1.05]">Request a custom quote.</h1>
+      <h1 className="display text-4xl md:text-6xl leading-[1.05]">Request a quote.</h1>
       <p className="mt-6 text-muted-foreground">
-        Custom glass and mirror jobs are quoted individually. Share your dimensions and details below.
+        Custom glass and mirrors are quoted individually. Share your dimensions and details below.
       </p>
 
       <form onSubmit={submit} className="mt-12 space-y-6">
