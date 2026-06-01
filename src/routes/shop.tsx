@@ -45,7 +45,7 @@ function ShopPage() {
   return (
     <div className="container-page py-16 md:py-24">
       <div className="eyebrow mb-4">Shop</div>
-      <h1 className="display text-4xl md:text-6xl max-w-3xl leading-[1.05]">Hardware, in stock.</h1>
+      <h1 className="display text-4xl md:text-6xl max-w-3xl leading-[1.05]">Hardware, coming soon...</h1>
       <p className="mt-6 text-muted-foreground max-w-2xl">
         Hinges, handles, clamps, U-channels, support bars, spigots, standoffs and more.
         For custom glass and mirror jobs, <Link to="/quote" className="underline">request a quote</Link>.
