@@ -75,13 +75,23 @@ function ShopPage() {
       {loading ? (
         <div className="py-20 text-center text-sm text-muted-foreground">Loading…</div>
       ) : filtered.length === 0 ? (
-        <div className="py-20 text-center border border-dashed border-hairline">
-          <p className="text-muted-foreground text-sm">
-            No products listed yet. Sign in as admin to add hardware to the catalog.
+        <div className="py-24 md:py-32 text-center border border-hairline bg-muted/30">
+          <div className="eyebrow mb-4">Coming soon</div>
+          <h2 className="display text-3xl md:text-5xl max-w-2xl mx-auto leading-[1.1]">
+            Our hardware catalog is on its way.
+          </h2>
+          <p className="mt-5 text-muted-foreground max-w-md mx-auto text-sm">
+            We're finalizing inventory and online ordering. In the meantime, reach out
+            and we'll source exactly what your project needs.
           </p>
-          <Link to="/auth" className="inline-block mt-4 text-sm border-b border-foreground pb-0.5">
-            Admin sign in
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/quote" className="bg-foreground text-background px-6 py-3 text-xs tracking-wide hover:opacity-90 transition">
+              Request a quote
+            </Link>
+            <Link to="/contact" className="border border-foreground px-6 py-3 text-xs tracking-wide hover:bg-foreground hover:text-background transition">
+              Contact us
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
