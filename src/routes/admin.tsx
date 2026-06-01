@@ -83,7 +83,7 @@ function AdminPage() {
       </div>
 
       <div className="border-b border-hairline flex gap-6 overflow-x-auto">
-        {(["products", "categories", "gallery", "orders", "quotes", "messages"] as Tab[]).map((t) => (
+        {(["products", "categories", "gallery", "collections", "orders", "quotes", "messages"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`py-3 text-sm whitespace-nowrap capitalize ${tab === t ? "border-b-2 border-foreground -mb-px font-medium" : "text-muted-foreground"}`}>
             {t}
@@ -95,6 +95,7 @@ function AdminPage() {
         {tab === "products" && <ProductsAdmin />}
         {tab === "categories" && <CategoriesAdmin />}
         {tab === "gallery" && <GalleryAdmin />}
+        {tab === "collections" && <CollectionsAdmin />}
         {tab === "orders" && <OrdersList />}
         {tab === "quotes" && <QuotesList />}
         {tab === "messages" && <MessagesList />}
