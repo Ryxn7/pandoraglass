@@ -9,7 +9,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "products" | "categories" | "gallery" | "orders" | "quotes" | "messages";
+type Tab = "products" | "categories" | "gallery" | "collections" | "orders" | "quotes" | "messages";
 
 function AdminPage() {
   const navigate = useNavigate();
