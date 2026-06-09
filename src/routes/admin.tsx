@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/cart";
+import { useServerFn } from "@tanstack/react-start";
+import { claimFirstAdmin } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Pandora Glass Inc." }] }),
@@ -34,16 +36,23 @@ function AdminPage() {
     return () => { active = false; sub.subscription.unsubscribe(); };
   }, [navigate]);
 
+  const claimAdmin = useServerFn(claimFirstAdmin);
   async function makeMeAdmin() {
     if (!userId) return;
-    const { count } = await supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "admin");
-    if ((count ?? 0) > 0) {
-      toast.error("An admin already exists. Ask them to grant you access.");
-      return;
+    try {
+      const res = await claimAdmin({ data: undefined as never });
+      if (res.ok) {
+        toast.success("You are now admin.");
+        setIsAdmin(true);
+      } else if (res.error === "admin_exists") {
+        toast.error("An admin already exists. Ask them to grant you access.");
+      } else {
+        toast.error("Could not claim admin. Please try again.");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not claim admin. Please try again.");
     }
-    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: "admin" });
-    if (error) toast.error(error.message);
-    else { toast.success("You are now admin."); setIsAdmin(true); }
   }
 
   if (isAdmin === null) {
