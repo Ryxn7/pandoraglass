@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { sendQuoteConfirmation, sendQuoteNotification } from "@/lib/email.functions";
+import { submitQuoteRequest } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/quote")({
   head: () => ({
@@ -16,27 +15,30 @@ export const Route = createFileRoute("/quote")({
 });
 
 function QuotePage() {
-  const sendConfirm = useServerFn(sendQuoteConfirmation);
-  const sendNotify = useServerFn(sendQuoteNotification);
+  const submit = useServerFn(submitQuoteRequest);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
   });
   const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  async function submit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
-    const { error } = await supabase.from("quote_requests").insert(form);
-    if (error) { setSubmitting(false); toast.error("Could not submit. Try again."); return; }
-    // Fire-and-log: never block UX on email delivery
-    Promise.allSettled([
-      sendConfirm({ data: form }),
-      sendNotify({ data: form }),
-    ]).then((results) => results.forEach((r) => r.status === "rejected" && console.error("email failed", r.reason)));
-    setSubmitting(false);
-    toast.success("Quote request sent. Check your email for confirmation.");
-    setForm({ name: "", email: "", phone: "", project_type: "", dimensions: "", details: "" });
+    try {
+      const res = await submit({ data: form });
+      if (!res.ok) {
+        toast.error("Could not submit. Try again.");
+        return;
+      }
+      toast.success("Quote request sent. Check your email for confirmation.");
+      setForm({ name: "", email: "", phone: "", project_type: "", dimensions: "", details: "" });
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not submit. Try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -47,7 +49,7 @@ function QuotePage() {
         Custom glass and mirrors are quoted individually. Share your dimensions and details below.
       </p>
 
-      <form onSubmit={submit} className="mt-12 space-y-6">
+      <form onSubmit={onSubmit} className="mt-12 space-y-6">
         <div className="grid sm:grid-cols-2 gap-6">
           <F label="Full name" value={form.name} onChange={(v) => update("name", v)} required />
           <F label="Email" type="email" value={form.email} onChange={(v) => update("email", v)} required />

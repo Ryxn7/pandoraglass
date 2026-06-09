@@ -1,10 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart, formatPrice } from "@/lib/cart";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { sendOrderConfirmation, sendOrderNotification } from "@/lib/email.functions";
+import { submitOrder } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "Checkout — Pandora Glass Inc." }] }),
@@ -14,8 +13,7 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
   const { items, subtotalCents, clear } = useCart();
   const navigate = useNavigate();
-  const sendConfirm = useServerFn(sendOrderConfirmation);
-  const sendNotify = useServerFn(sendOrderNotification);
+  const placeOrder = useServerFn(submitOrder);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     customer_name: "", customer_email: "", customer_phone: "",
@@ -29,43 +27,36 @@ function CheckoutPage() {
     e.preventDefault();
     if (items.length === 0) return;
     setSubmitting(true);
-    const orderItems = items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price_cents: i.price_cents }));
-    const { data: inserted, error } = await supabase.from("orders").insert({
-      customer_name: form.customer_name,
-      customer_email: form.customer_email,
-      customer_phone: form.customer_phone || null,
-      fulfillment: form.fulfillment,
-      shipping_address: form.fulfillment === "ship" ? form.shipping_address : null,
-      items: orderItems,
-      subtotal_cents: subtotalCents,
-      total_cents: subtotalCents,
-      notes: form.notes || null,
-      status: "pending",
-    }).select("id").single();
-    setSubmitting(false);
-    if (error || !inserted) {
+    try {
+      const res = await placeOrder({
+        data: {
+          customer_name: form.customer_name,
+          customer_email: form.customer_email,
+          customer_phone: form.customer_phone || null,
+          fulfillment: form.fulfillment,
+          shipping_address: form.fulfillment === "ship" ? form.shipping_address : null,
+          notes: form.notes || null,
+          // Only id + qty — prices are looked up server-side from products table.
+          items: items.map((i) => ({ id: i.id, qty: i.qty })),
+        },
+      });
+      if (!res.ok) {
+        toast.error(
+          res.error === "unknown_product"
+            ? "One of the items in your cart is no longer available."
+            : "Could not submit order. Please try again.",
+        );
+        return;
+      }
+      clear();
+      toast.success(`Order #${res.short_id} received. Check your email for confirmation.`);
+      navigate({ to: "/" });
+    } catch (err) {
+      console.error(err);
       toast.error("Could not submit order. Please try again.");
-      return;
+    } finally {
+      setSubmitting(false);
     }
-    const emailPayload = {
-      order_id: inserted.id,
-      customer_name: form.customer_name,
-      customer_email: form.customer_email,
-      customer_phone: form.customer_phone || null,
-      fulfillment: form.fulfillment,
-      shipping_address: form.fulfillment === "ship" ? form.shipping_address : null,
-      notes: form.notes || null,
-      items: orderItems,
-      subtotal_cents: subtotalCents,
-    };
-    Promise.allSettled([
-      sendConfirm({ data: emailPayload }),
-      sendNotify({ data: emailPayload }),
-    ]).then((results) => results.forEach((r) => r.status === "rejected" && console.error("order email failed", r.reason)));
-    clear();
-    const sid = inserted.id.replace(/-/g, "").slice(0, 8).toUpperCase();
-    toast.success(`Order #${sid} received. Check your email for confirmation.`);
-    navigate({ to: "/" });
   }
 
   if (items.length === 0) {
@@ -127,9 +118,10 @@ function CheckoutPage() {
           </ul>
           <div className="hairline my-4" />
           <div className="flex justify-between text-sm font-medium">
-            <span>Total</span>
+            <span>Estimated total</span>
             <span>{formatPrice(subtotalCents)}</span>
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">Final total is confirmed server-side from current product pricing.</p>
           <button disabled={submitting} className="mt-6 w-full bg-foreground text-background py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50">
             {submitting ? "Submitting…" : "Submit order"}
           </button>
