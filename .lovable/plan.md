@@ -1,73 +1,40 @@
-# Plan: Grander homepage, scroll animations, clickable gallery collections
+# Plan: Make the Gallery admin actually pleasant to use
 
-Three things, one pass.
+Right now the Gallery tab is a flat grid of every photo from every collection mixed together, you have to open a modal for every single edit, and reordering means typing numbers into a "sort order" field. That's the clunkiness. Here's the fix.
 
-## 1. Grander homepage hero
+## What changes (Gallery tab only)
 
-Replace the current split hero (text left / image right) with a **full-bleed cinematic hero**:
-- Large image fills the viewport (~85vh on desktop, ~70vh on mobile), edge-to-edge.
-- Dark gradient overlay (bottom → top) so headline reads cleanly on the photo.
-- Headline + eyebrow + CTAs sit over the bottom-left of the image.
-- Subtle slow zoom-in ("Ken Burns" effect) on the hero image — gentle, ~20s loop.
-- Down-arrow scroll indicator at the bottom that gently bobs.
+### 1. Group photos by collection
+Replace the flat grid with a **collection-grouped layout**:
+- A sidebar (or top selector on mobile) lists every collection with its photo count: "Frameless Showers (12)", "Glass Railings (5)", etc. Plus an "Unassigned" bucket for photos with no collection, and "All photos" to see everything.
+- Click a collection → the main panel shows only that collection's photos.
+- Header of the panel shows the collection title, description, cover image, and a quick "Edit collection" / "Open on site" link.
 
-The rest of the page (Capabilities, Recent Projects, CTA) stays but gains scroll-reveal motion (see #2).
+### 2. Drag-to-reorder photos
+- Photos in the main panel are draggable tiles. Drop one in a new position and `sort_order` updates automatically in the background — no more typing numbers.
+- Uses `@dnd-kit/sortable` (tiny, accessible, keyboard-friendly).
 
-## 2. Scroll animations across the site
+### 3. Move photos between collections
+- Each photo tile gets a small "Move to…" dropdown in its corner, so you can reassign a photo to another collection without opening the full edit modal.
+- Also supports **multi-select**: shift-click or checkbox-select multiple photos, then "Move N photos to → [collection]" or "Delete N photos" from a sticky action bar at the bottom.
 
-Add a lightweight reusable `<Reveal>` component using IntersectionObserver (no new libraries — pure React + CSS keyframes already defined in our system):
-- Fades + slides elements in as they enter the viewport.
-- Variants: `fade-up`, `fade-in`, `scale-in`, with staggered delays for grids.
-- Applied to: capabilities cards, gallery thumbnails (staggered), CTA section, gallery page items.
+### 4. Bulk upload
+- "Add photos" button accepts multiple files at once (drag-and-drop zone + file picker). All uploaded files go straight into the currently-selected collection with auto-generated titles ("Project photo 1", editable inline). No modal-per-photo.
 
-Also add a **parallax effect** on the homepage hero image (image translates slower than the page on scroll) for that "grand" feel.
+### 5. Inline editing
+- Title and description editable in-place by clicking the text on the tile (no modal). Modal still available for the full edit if you want it.
 
-All animations respect `prefers-reduced-motion`.
+### 6. Cleaner Collections tab
+While we're in here: the Collections tab gets the same drag-to-reorder treatment so you can order how collections appear on the public `/gallery` page just by dragging.
 
-## 3. Clickable gallery collections
+## Out of scope (say the word if you want any)
+- Image cropping / editing inside the admin.
+- Tagging photos with multiple collections (current model is one-collection-per-photo, which matches the public site).
+- Bulk delete confirmation beyond a single "Delete N photos?" prompt.
 
-Right now `gallery_items` is a flat list of one image per category. We need **collections** — clicking "Frameless Showers" opens a page showing many shower project photos.
-
-### Schema change (one migration)
-
-New table `gallery_collections`:
-- `slug` (e.g. `frameless-showers`, `glass-railings`, `mirrors`, `storefronts`)
-- `title`, `description`, `cover_image_url`, `sort_order`
-
-Add `collection_slug` (nullable text) to existing `gallery_items` so each photo belongs to a collection.
-
-Seed 4 starter collections matching the current categories, and reassign the existing fallback images as their covers.
-
-### Routes
-
-- `/gallery` — grid of **collections** (cover image + title). Clicking a card goes to…
-- `/gallery/$slug` — collection detail page: hero header (collection title + description) + grid of all `gallery_items` in that collection. Click an image → lightbox modal (full-size view, arrow keys / swipe to navigate).
-
-### Homepage link-through
-
-The "Recent projects" strip on the homepage currently shows 3 hardcoded images. Make each one a `<Link to="/gallery/$slug">` pointing at its matching collection (Railings, Mirrors, Storefronts), so clicking goes straight into that collection's full photo set — exactly like you described.
-
-### Admin (out of scope for now, but flagged)
-
-You don't have a way to upload new photos to collections yet. Two options when you're ready:
-- **Simple:** I add a small "Gallery" panel to `/admin` where you can create collections and upload photos directly (uses Lovable Cloud storage).
-- **Manual:** for now you can add rows via the database, but that's clunky.
-
-Say the word and I'll add the admin upload UI in a follow-up.
-
-## Files touched
-
-- **Migration**: create `gallery_collections`, alter `gallery_items` to add `collection_slug`, seed 4 collections with the existing fallback images as covers.
-- **New** `src/components/Reveal.tsx` — scroll-reveal wrapper.
-- **New** `src/components/Lightbox.tsx` — image modal for collection pages.
-- **New** `src/routes/gallery.$slug.tsx` — collection detail page.
-- **Edit** `src/routes/index.tsx` — full-bleed cinematic hero, parallax, reveal animations, link gallery strip to collection routes.
-- **Edit** `src/routes/gallery.tsx` — show collections instead of flat items, reveal animations.
-- **Edit** `src/styles.css` — keyframes for ken-burns, parallax helpers, reveal transitions, respect `prefers-reduced-motion`.
-
-## Out of scope (say the word)
-- Stock photography sourcing — I'll reuse your existing 4 images as collection covers and as the only items in each collection until you upload more.
-- Admin upload UI (see above).
-- Replacing the hero image — I'll use your existing `hero-shower.jpg`. If you want a different / higher-res hero photo, upload it and I'll swap.
+## Technical notes
+- New dep: `@dnd-kit/core` + `@dnd-kit/sortable` (~15kb, the standard for this).
+- No schema changes — uses existing `sort_order` and `collection_slug` columns. Reorder writes batched updates to `gallery_items.sort_order`.
+- All work stays in `src/routes/admin.tsx` (extracted into a new `src/components/admin/GalleryManager.tsx` since it's growing). No public-facing routes, no business logic, no DB migration.
 
 Approve and I'll build it.
