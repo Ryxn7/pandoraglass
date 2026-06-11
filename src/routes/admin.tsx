@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { formatPrice } from "@/lib/cart";
 import { useServerFn } from "@tanstack/react-start";
 import { claimFirstAdmin } from "@/lib/admin.functions";
+import { GalleryManager } from "@/components/admin/GalleryManager";
+import { CollectionsManager } from "@/components/admin/CollectionsManager";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Pandora Glass Inc." }] }),
@@ -103,8 +105,8 @@ function AdminPage() {
       <div className="py-8">
         {tab === "products" && <ProductsAdmin />}
         {tab === "categories" && <CategoriesAdmin />}
-        {tab === "gallery" && <GalleryAdmin />}
-        {tab === "collections" && <CollectionsAdmin />}
+        {tab === "gallery" && <GalleryManager />}
+        {tab === "collections" && <CollectionsManager />}
         {tab === "orders" && <OrdersList />}
         {tab === "quotes" && <QuotesList />}
         {tab === "messages" && <MessagesList />}
