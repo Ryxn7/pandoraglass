@@ -304,3 +304,34 @@ export const submitOrder = createServerFn({ method: "POST" })
 
     return { ok: true as const, order_id: inserted.id, short_id: sid, total_cents: subtotal_cents };
   });
+
+/* ----------------------------- Contact Messages ----------------------------- */
+
+const ContactSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  email: z.string().trim().email().max(320),
+  phone: z.string().trim().max(50).optional().nullable(),
+  message: z.string().trim().min(1).max(5000),
+});
+
+/**
+ * Server-side contact form submission with validated input and service-role insert.
+ * Mirrors submitQuoteRequest — prevents oversized payloads and invalid emails.
+ */
+export const submitContactMessage = createServerFn({ method: "POST" })
+  .inputValidator((input) => ContactSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("contact_messages").insert({
+      name: data.name,
+      email: data.email,
+      phone: data.phone || null,
+      message: data.message,
+    });
+    if (error) {
+      console.error("contact insert failed", error);
+      return { ok: false as const, error: "db_insert" as const };
+    }
+    return { ok: true as const };
+  });
+
