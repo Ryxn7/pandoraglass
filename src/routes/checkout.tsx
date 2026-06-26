@@ -2,8 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart, formatPrice } from "@/lib/cart";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
-import { submitOrder } from "@/lib/email.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "Checkout — Pandora Glass Inc." }] }),
@@ -13,7 +12,6 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
   const { items, subtotalCents, clear } = useCart();
   const navigate = useNavigate();
-  const placeOrder = useServerFn(submitOrder);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     customer_name: "", customer_email: "", customer_phone: "",
@@ -28,8 +26,8 @@ function CheckoutPage() {
     if (items.length === 0) return;
     setSubmitting(true);
     try {
-      const res = await placeOrder({
-        data: {
+      const { data: res, error } = await supabase.functions.invoke("submit-order", {
+        body: {
           customer_name: form.customer_name,
           customer_email: form.customer_email,
           customer_phone: form.customer_phone || null,
@@ -40,9 +38,9 @@ function CheckoutPage() {
           items: items.map((i) => ({ id: i.id, qty: i.qty })),
         },
       });
-      if (!res.ok) {
+      if (error || !res?.ok) {
         toast.error(
-          res.error === "unknown_product"
+          res?.error === "unknown_product"
             ? "One of the items in your cart is no longer available."
             : "Could not submit order. Please try again.",
         );
