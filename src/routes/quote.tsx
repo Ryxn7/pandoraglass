@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
-import { submitQuoteRequest } from "@/lib/email.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/quote")({
   head: () => ({
@@ -15,7 +14,6 @@ export const Route = createFileRoute("/quote")({
 });
 
 function QuotePage() {
-  const submit = useServerFn(submitQuoteRequest);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
@@ -26,8 +24,8 @@ function QuotePage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await submit({ data: form });
-      if (!res.ok) {
+      const { data: res, error } = await supabase.functions.invoke("submit-quote", { body: form });
+      if (error || !res?.ok) {
         toast.error("Could not submit. Try again.");
         return;
       }
