@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { submitContactMessage } from "@/lib/email.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/contact")({
@@ -18,14 +17,15 @@ function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const send = useServerFn(submitContactMessage);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await send({ data: { ...form, phone: form.phone || null } });
-      if (!res.ok) { toast.error("Could not send. Try again."); return; }
+      const { data: res, error } = await supabase.functions.invoke("submit-contact", {
+        body: { ...form, phone: form.phone || null },
+      });
+      if (error || !res?.ok) { toast.error("Could not send. Try again."); return; }
       toast.success("Message sent. We'll reply soon.");
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch {
