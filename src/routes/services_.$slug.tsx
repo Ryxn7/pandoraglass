@@ -67,7 +67,7 @@ function ServicePage() {
         <div className="md:col-span-7">
           <div className="eyebrow mb-6">How it works</div>
           <ol className="space-y-8">
-            {service.process.map((p, i) => (
+            {service.process.map((p: { step: string; body: string }, i: number) => (
               <li key={p.step} className="grid grid-cols-12 gap-4">
                 <div className="col-span-2 text-xs text-muted-foreground font-mono">
                   {String(i + 1).padStart(2, "0")}
@@ -83,7 +83,7 @@ function ServicePage() {
         <div className="md:col-span-5">
           <div className="eyebrow mb-6">Capabilities</div>
           <ul className="space-y-3">
-            {service.capabilities.map((c) => (
+            {service.capabilities.map((c: string) => (
               <li key={c} className="text-sm text-foreground/85 leading-relaxed pl-4 relative">
                 <span className="absolute left-0 top-2 w-1.5 h-px bg-foreground/60" />
                 {c}

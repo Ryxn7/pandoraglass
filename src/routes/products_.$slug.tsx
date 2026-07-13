@@ -75,7 +75,7 @@ function ProductPage() {
         <div>
           <div className="eyebrow mb-4">Details</div>
           <ul className="space-y-3">
-            {product.details.map((d) => (
+            {product.details.map((d: string) => (
               <li key={d} className="text-sm text-foreground/85 leading-relaxed pl-4 relative">
                 <span className="absolute left-0 top-2 w-1.5 h-px bg-foreground/60" />
                 {d}
@@ -86,7 +86,7 @@ function ProductPage() {
         <div>
           <div className="eyebrow mb-4">Typical uses</div>
           <ul className="space-y-3">
-            {product.uses.map((u) => (
+            {product.uses.map((u: string) => (
               <li key={u} className="text-sm text-foreground/85 leading-relaxed pl-4 relative">
                 <span className="absolute left-0 top-2 w-1.5 h-px bg-foreground/60" />
                 {u}
