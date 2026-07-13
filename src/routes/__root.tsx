@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Scripts, Outlet, Link } from "@tanstack/react-router";
 import appCss from "../styles.css?url";
-import { CartProvider } from "@/lib/cart";
+
 import { SiteLayout } from "@/components/SiteLayout";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -26,10 +26,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pandora Glass Inc. — Custom Glass, Mirrors & Hardware" },
-      { name: "description", content: "Custom glass, mirrors, shower enclosures and architectural hardware. Order glass hardware online or request a custom quote." },
+      { title: "Pandora Glass Inc. — Custom Glass & Mirror Fabrication" },
+      { name: "description", content: "Custom glass and mirror fabrication for shower enclosures, railings, storefronts and architectural projects. Request a quote online." },
       { property: "og:title", content: "Pandora Glass Inc." },
-      { property: "og:description", content: "Custom glass, mirrors and hardware for showers and railings." },
+      { property: "og:description", content: "Custom glass and mirror fabrication for showers, railings and architectural projects." },
       { property: "og:type", content: "website" },
     ],
     links: [
@@ -60,9 +60,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   return (
-    <CartProvider>
+    <>
       <SiteLayout />
       <Toaster />
-    </CartProvider>
+    </>
   );
 }

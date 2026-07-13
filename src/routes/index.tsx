@@ -10,8 +10,8 @@ import { Reveal } from "@/components/Reveal";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pandora Glass Inc. — Custom Glass, Mirrors & Hardware" },
-      { name: "description", content: "Custom glass, mirrors, shower enclosures, railings and architectural hardware. Built sharp. Built to last." },
+      { title: "Pandora Glass Inc. — Custom Glass & Mirror Fabrication" },
+      { name: "description", content: "Custom glass and mirror fabrication for shower enclosures, railings, storefronts and architectural projects. Built sharp. Built to last." },
     ],
   }),
   component: Index,
@@ -68,8 +68,8 @@ function Index() {
               Where precision meets professional excellence.
             </h1>
             <p className="mt-6 text-base md:text-lg text-white/80 max-w-xl">
-              Custom shower enclosures, mirrors, railings and architectural glass — paired with
-              a curated catalog of premium hardware you can order online.
+              Custom shower enclosures, mirrors, railings and architectural glass —
+              cut, edged, tempered and installed by our in-house team.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
               <Link
@@ -78,8 +78,8 @@ function Index() {
               >
                 Request a quote <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/shop" className="text-sm text-white border-b border-white/80 pb-0.5 hover:opacity-80">
-                Shop hardware
+              <Link to="/products" className="text-sm text-white border-b border-white/80 pb-0.5 hover:opacity-80">
+                Explore products
               </Link>
             </div>
           </Reveal>
@@ -103,9 +103,9 @@ function Index() {
             {[
               ["Custom Glass", "Tempered, laminated, low-iron and patterned glass cut to specification."],
               ["Mirrors", "Wall mirrors, vanity mirrors, gym mirrors and custom shapes with polished edges."],
-              ["Shower Enclosures", "Frameless and semi-frameless enclosures with hinges, U-channels and support bars."],
-              ["Glass Railings", "Spigots, standoffs, posts and clamps for interior and exterior railings."],
-              ["Hardware", "Premium handles, hinges, sliding hardware and accessories — in stock."],
+              ["Shower Enclosures", "Frameless and semi-frameless enclosures fabricated and installed in-house."],
+              ["Glass Railings", "Interior and exterior railings, from spigot-mount to standoff systems."],
+              ["Storefronts", "Commercial storefronts and architectural glass packages."],
               ["Repairs & Replacements", "Same-week service for broken panels and worn-out hardware."],
             ].map(([title, body], i) => (
               <Reveal key={title} delay={i * 70}>

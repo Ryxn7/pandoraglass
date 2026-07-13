@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { formatPrice } from "@/lib/cart";
 import { useServerFn } from "@tanstack/react-start";
 import { claimFirstAdmin } from "@/lib/admin.functions";
 import { GalleryManager } from "@/components/admin/GalleryManager";
@@ -13,13 +12,13 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "products" | "categories" | "gallery" | "collections" | "orders" | "quotes" | "messages";
+type Tab = "gallery" | "collections" | "quotes" | "messages";
 
 function AdminPage() {
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<Tab>("products");
+  const [tab, setTab] = useState<Tab>("gallery");
 
   useEffect(() => {
     let active = true;
@@ -94,7 +93,7 @@ function AdminPage() {
       </div>
 
       <div className="border-b border-hairline flex gap-6 overflow-x-auto">
-        {(["products", "categories", "gallery", "collections", "orders", "quotes", "messages"] as Tab[]).map((t) => (
+        {(["gallery", "collections", "quotes", "messages"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`py-3 text-sm whitespace-nowrap capitalize ${tab === t ? "border-b-2 border-foreground -mb-px font-medium" : "text-muted-foreground"}`}>
             {t}
@@ -103,228 +102,11 @@ function AdminPage() {
       </div>
 
       <div className="py-8">
-        {tab === "products" && <ProductsAdmin />}
-        {tab === "categories" && <CategoriesAdmin />}
         {tab === "gallery" && <GalleryManager />}
         {tab === "collections" && <CollectionsManager />}
-        {tab === "orders" && <OrdersList />}
         {tab === "quotes" && <QuotesList />}
         {tab === "messages" && <MessagesList />}
       </div>
-    </div>
-  );
-}
-
-/* ---------- Products ---------- */
-function ProductsAdmin() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [editing, setEditing] = useState<any | null>(null);
-
-  async function load() {
-    const [{ data: p }, { data: c }] = await Promise.all([
-      supabase.from("products").select("*").order("sort_order"),
-      supabase.from("categories").select("*").order("sort_order"),
-    ]);
-    setProducts(p ?? []); setCategories(c ?? []);
-  }
-  useEffect(() => { load(); }, []);
-
-  async function save(form: any) {
-    const payload = { ...form, price_cents: Number(form.price_cents) || 0, sort_order: Number(form.sort_order) || 0 };
-    const { error } = form.id
-      ? await supabase.from("products").update(payload).eq("id", form.id)
-      : await supabase.from("products").insert(payload);
-    if (error) return toast.error(error.message);
-    toast.success("Saved"); setEditing(null); load();
-  }
-  async function del(id: string) {
-    if (!confirm("Delete this product?")) return;
-    const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) toast.error(error.message); else { toast.success("Deleted"); load(); }
-  }
-
-  return (
-    <div>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-sm font-medium">Products ({products.length})</h2>
-        <button onClick={() => setEditing({ name: "", slug: "", description: "", price_cents: 0, image_url: "", in_stock: true, sort_order: 0, category_id: categories[0]?.id ?? null })}
-          className="bg-foreground text-background px-4 py-2 text-xs">Add product</button>
-      </div>
-      <div className="border border-hairline divide-y divide-hairline">
-        {products.map((p) => (
-          <div key={p.id} className="p-4 flex gap-4 items-center">
-            <div className="w-14 h-14 bg-muted flex-shrink-0">
-              {p.image_url && <img src={p.image_url} alt="" className="w-full h-full object-cover" />}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium truncate">{p.name}</div>
-              <div className="text-xs text-muted-foreground">{formatPrice(p.price_cents)} · {p.in_stock ? "In stock" : "Out of stock"}</div>
-            </div>
-            <button onClick={() => setEditing(p)} className="text-xs underline">Edit</button>
-            <button onClick={() => del(p.id)} className="text-xs text-destructive underline">Delete</button>
-          </div>
-        ))}
-        {products.length === 0 && <div className="p-6 text-center text-sm text-muted-foreground">No products yet.</div>}
-      </div>
-
-      {editing && (
-        <ProductEditor product={editing} categories={categories} onCancel={() => setEditing(null)} onSave={save} />
-      )}
-    </div>
-  );
-}
-
-function ProductEditor({ product, categories, onCancel, onSave }: any) {
-  const [f, setF] = useState(product);
-  const u = (k: string, v: any) => setF((x: any) => ({ ...x, [k]: v }));
-  const [uploading, setUploading] = useState(false);
-
-  async function uploadFile(file: File) {
-    setUploading(true);
-    const path = `products/${Date.now()}-${file.name}`;
-    const { error } = await supabase.storage.from("media").upload(path, file);
-    if (error) { toast.error(error.message); setUploading(false); return; }
-    const { data } = supabase.storage.from("media").getPublicUrl(path);
-    u("image_url", data.publicUrl);
-    setUploading(false);
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4 overflow-auto">
-      <form onSubmit={(e) => { e.preventDefault(); onSave(f); }} className="bg-background w-full max-w-2xl border border-hairline p-6 space-y-4 max-h-[90vh] overflow-auto">
-        <h3 className="display text-2xl">{f.id ? "Edit product" : "New product"}</h3>
-        <Row label="Name"><input required className="inp" value={f.name} onChange={(e) => u("name", e.target.value)} /></Row>
-        <Row label="Slug (unique, lowercase)"><input required className="inp" value={f.slug} onChange={(e) => u("slug", e.target.value)} /></Row>
-        <Row label="Description"><textarea rows={3} className="inp" value={f.description ?? ""} onChange={(e) => u("description", e.target.value)} /></Row>
-        <div className="grid grid-cols-2 gap-4">
-          <Row label="Price (cents)"><input required type="number" className="inp" value={f.price_cents} onChange={(e) => u("price_cents", e.target.value)} /></Row>
-          <Row label="Sort order"><input type="number" className="inp" value={f.sort_order} onChange={(e) => u("sort_order", e.target.value)} /></Row>
-        </div>
-        <Row label="Category">
-          <select className="inp" value={f.category_id ?? ""} onChange={(e) => u("category_id", e.target.value || null)}>
-            <option value="">(none)</option>
-            {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </Row>
-        <Row label="Image URL">
-          <div className="flex gap-2">
-            <input className="inp flex-1" value={f.image_url ?? ""} onChange={(e) => u("image_url", e.target.value)} placeholder="https://… or upload below" />
-          </div>
-          <input type="file" accept="image/*" disabled={uploading}
-            onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0])}
-            className="mt-2 text-xs" />
-          {uploading && <div className="text-xs mt-1">Uploading…</div>}
-          {f.image_url && <img src={f.image_url} alt="" className="mt-2 h-24 object-cover" />}
-        </Row>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={f.in_stock} onChange={(e) => u("in_stock", e.target.checked)} />
-          In stock
-        </label>
-        <div className="flex justify-end gap-3 pt-2">
-          <button type="button" onClick={onCancel} className="text-sm">Cancel</button>
-          <button className="bg-foreground text-background px-5 py-2 text-sm">Save</button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-const Row = ({ label, children }: any) => (
-  <label className="block">
-    <span className="eyebrow block mb-1.5">{label}</span>
-    {children}
-  </label>
-);
-
-/* ---------- Categories ---------- */
-function CategoriesAdmin() {
-  const [items, setItems] = useState<any[]>([]);
-  const [editing, setEditing] = useState<any | null>(null);
-  const load = () => supabase.from("categories").select("*").order("sort_order").then(({ data }) => setItems(data ?? []));
-  useEffect(() => { load(); }, []);
-  async function save(f: any) {
-    const payload = { ...f, sort_order: Number(f.sort_order) || 0 };
-    const { error } = f.id ? await supabase.from("categories").update(payload).eq("id", f.id) : await supabase.from("categories").insert(payload);
-    if (error) return toast.error(error.message);
-    toast.success("Saved"); setEditing(null); load();
-  }
-  async function del(id: string) {
-    if (!confirm("Delete?")) return;
-    const { error } = await supabase.from("categories").delete().eq("id", id);
-    if (error) toast.error(error.message); else load();
-  }
-  return (
-    <div>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-sm font-medium">Categories</h2>
-        <button onClick={() => setEditing({ name: "", slug: "", description: "", sort_order: 0 })} className="bg-foreground text-background px-4 py-2 text-xs">Add category</button>
-      </div>
-      <div className="border border-hairline divide-y divide-hairline">
-        {items.map((c) => (
-          <div key={c.id} className="p-4 flex items-center gap-4">
-            <div className="flex-1">
-              <div className="text-sm font-medium">{c.name}</div>
-              <div className="text-xs text-muted-foreground">/{c.slug}</div>
-            </div>
-            <button onClick={() => setEditing(c)} className="text-xs underline">Edit</button>
-            <button onClick={() => del(c.id)} className="text-xs text-destructive underline">Delete</button>
-          </div>
-        ))}
-      </div>
-      {editing && (
-        <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4">
-          <form onSubmit={(e) => { e.preventDefault(); save(editing); }} className="bg-background w-full max-w-md border border-hairline p-6 space-y-4">
-            <h3 className="display text-xl">{editing.id ? "Edit" : "New"} category</h3>
-            <Row label="Name"><input required className="inp" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Row>
-            <Row label="Slug"><input required className="inp" value={editing.slug} onChange={(e) => setEditing({ ...editing, slug: e.target.value })} /></Row>
-            <Row label="Description"><textarea className="inp" value={editing.description ?? ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></Row>
-            <Row label="Sort order"><input type="number" className="inp" value={editing.sort_order} onChange={(e) => setEditing({ ...editing, sort_order: e.target.value })} /></Row>
-            <div className="flex justify-end gap-3"><button type="button" onClick={() => setEditing(null)}>Cancel</button><button className="bg-foreground text-background px-4 py-2 text-sm">Save</button></div>
-          </form>
-        </div>
-      )}
-    </div>
-  );
-}
-
-
-/* ---------- Orders / Quotes / Messages ---------- */
-function OrdersList() {
-  const [items, setItems] = useState<any[]>([]);
-  const load = () => supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => setItems(data ?? []));
-  useEffect(() => { load(); }, []);
-  async function setStatus(id: string, status: string) {
-    await supabase.from("orders").update({ status }).eq("id", id); load();
-  }
-  return (
-    <div className="space-y-3">
-      <h2 className="text-sm font-medium">Orders ({items.length})</h2>
-      {items.map((o) => (
-        <details key={o.id} className="border border-hairline">
-          <summary className="p-4 cursor-pointer flex justify-between items-center">
-            <div>
-              <div className="text-sm font-medium">{o.customer_name}</div>
-              <div className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()} · {o.fulfillment} · {formatPrice(o.total_cents)}</div>
-            </div>
-            <span className="text-xs px-2 py-1 border border-hairline">{o.status}</span>
-          </summary>
-          <div className="p-4 border-t border-hairline text-sm space-y-2">
-            <div>📧 {o.customer_email} {o.customer_phone && `· ☎ ${o.customer_phone}`}</div>
-            {o.shipping_address && <div>Address: {o.shipping_address}</div>}
-            {o.notes && <div>Notes: {o.notes}</div>}
-            <ul className="list-disc list-inside text-xs">
-              {(o.items as any[]).map((it, idx) => <li key={idx}>{it.name} × {it.qty} · {formatPrice(it.price_cents)}</li>)}
-            </ul>
-            <div className="flex gap-2 pt-2">
-              {["pending", "confirmed", "fulfilled", "cancelled"].map((s) => (
-                <button key={s} onClick={() => setStatus(o.id, s)} className="text-xs border border-hairline px-2 py-1 hover:border-foreground">{s}</button>
-              ))}
-            </div>
-          </div>
-        </details>
-      ))}
-      {items.length === 0 && <div className="text-sm text-muted-foreground">No orders yet.</div>}
     </div>
   );
 }

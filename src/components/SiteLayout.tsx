@@ -1,13 +1,12 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
-import { useCart } from "@/lib/cart";
-import { Menu, X, ShoppingBag } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const nav = [
   { to: "/", label: "Home" },
+  { to: "/products", label: "Products" },
   { to: "/services", label: "Services" },
   { to: "/gallery", label: "Gallery" },
-  { to: "/shop", label: "Shop" },
   { to: "/quote", label: "Quote" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
@@ -15,7 +14,6 @@ const nav = [
 
 export function SiteLayout() {
   const [open, setOpen] = useState(false);
-  const { count } = useCart();
   const { location } = useRouterState();
 
   return (
@@ -39,15 +37,6 @@ export function SiteLayout() {
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <Link to="/cart" className="relative inline-flex items-center gap-1.5 text-sm hover:opacity-70 transition">
-              <ShoppingBag className="h-4 w-4" />
-              <span className="hidden sm:inline">Cart</span>
-              {count > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-foreground text-background text-[10px] font-semibold">
-                  {count}
-                </span>
-              )}
-            </Link>
             <button className="md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -75,15 +64,15 @@ export function SiteLayout() {
           <div>
             <div className="display text-xl">Pandora Glass Inc.</div>
             <p className="text-sm text-muted-foreground mt-2 max-w-xs">
-              Custom glass, mirrors and hardware for showers, railings and architectural projects.
+              Custom glass and mirrors for showers, railings and architectural projects.
             </p>
           </div>
           <div>
             <div className="eyebrow mb-3">Explore</div>
             <ul className="space-y-2 text-sm">
+              <li><Link to="/products" className="hover:underline">Products</Link></li>
               <li><Link to="/services" className="hover:underline">Services</Link></li>
               <li><Link to="/gallery" className="hover:underline">Gallery</Link></li>
-              <li><Link to="/shop" className="hover:underline">Shop</Link></li>
               <li><Link to="/quote" className="hover:underline">Request a Quote</Link></li>
             </ul>
           </div>

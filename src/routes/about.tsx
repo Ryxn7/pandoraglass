@@ -33,14 +33,13 @@ function AboutPage() {
             If it's made of glass and it has to fit something, we build it from scratch.
           </p>
           <p>
-            We're a glass manufacturer and hardware supplier serving homeowners, designers and
+            We're a glass and mirror fabricator serving homeowners, designers and
             contractors. From a single bevelled mirror to multi-floor railing systems, every
             job is templated on site, fabricated in our shop and installed with care.
           </p>
           <p>
-            Our shop combines tempered and laminated glass production with a curated catalog of
-            architectural hardware — hinges, handles, clamps, posts, standoffs and the small
-            parts that make a custom job feel finished.
+            Our shop runs tempering, laminating, CNC cutting, edging and bending in-house —
+            so we control the schedule end-to-end and stand behind every panel we produce.
           </p>
           <p>
             Straight talk, accurate quotes, timelines we can keep.
