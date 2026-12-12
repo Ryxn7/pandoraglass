@@ -1,9 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
-import { claimFirstAdmin } from "@/lib/admin.functions";
 import { GalleryManager } from "@/components/admin/GalleryManager";
 import { CollectionsManager } from "@/components/admin/CollectionsManager";
 
@@ -16,7 +13,6 @@ type Tab = "gallery" | "collections" | "quotes" | "messages";
 
 function AdminPage() {
   const navigate = useNavigate();
-  const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("gallery");
 
@@ -25,7 +21,6 @@ function AdminPage() {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       const uid = data.session?.user?.id ?? null;
-      setUserId(uid);
       if (!uid) { navigate({ to: "/auth" }); return; }
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", uid);
       const admin = (roles ?? []).some((r) => r.role === "admin");
@@ -37,25 +32,6 @@ function AdminPage() {
     return () => { active = false; sub.subscription.unsubscribe(); };
   }, [navigate]);
 
-  const claimAdmin = useServerFn(claimFirstAdmin);
-  async function makeMeAdmin() {
-    if (!userId) return;
-    try {
-      const res = await claimAdmin({ data: undefined as never });
-      if (res.ok) {
-        toast.success("You are now admin.");
-        setIsAdmin(true);
-      } else if (res.error === "admin_exists") {
-        toast.error("An admin already exists. Ask them to grant you access.");
-      } else {
-        toast.error("Could not claim admin. Please try again.");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not claim admin. Please try again.");
-    }
-  }
-
   if (isAdmin === null) {
     return <div className="container-page py-24 text-sm text-muted-foreground">Loading…</div>;
   }
@@ -66,13 +42,9 @@ function AdminPage() {
         <div className="eyebrow mb-4">Admin</div>
         <h1 className="display text-3xl">Not authorized</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Your account doesn't have admin access yet. If you're the first user setting up
-          this site, you can claim admin once.
+          Your account doesn't have admin access.
         </p>
-        <button onClick={makeMeAdmin} className="mt-6 bg-foreground text-background px-5 py-2.5 text-sm">
-          Claim admin (first-user only)
-        </button>
-        <button onClick={() => supabase.auth.signOut()} className="ml-4 text-sm border-b border-foreground pb-0.5">
+        <button onClick={() => supabase.auth.signOut()} className="mt-6 text-sm border-b border-foreground pb-0.5">
           Sign out
         </button>
       </div>
