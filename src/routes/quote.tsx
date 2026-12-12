@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 
 export const Route = createFileRoute("/quote")({
   head: () => ({
@@ -19,12 +20,17 @@ function QuotePage() {
     name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
   });
   const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!token) { toast.error("Please complete the verification first."); return; }
     setSubmitting(true);
     try {
-      const { data: res, error } = await supabase.functions.invoke("submit-quote", { body: form });
+      const { data: res, error } = await supabase.functions.invoke("submit-quote", {
+        body: { ...form, turnstile_token: token },
+      });
       if (error || !res?.ok) {
         toast.error("Could not submit. Try again.");
         return;
@@ -36,6 +42,7 @@ function QuotePage() {
       toast.error("Could not submit. Try again.");
     } finally {
       setSubmitting(false);
+      turnstile.current?.reset(); // tokens are single-use
     }
   }
 
@@ -59,7 +66,8 @@ function QuotePage() {
         </div>
         <F label="Approximate dimensions" value={form.dimensions} onChange={(v) => update("dimensions", v)} placeholder="e.g. 60'' wide × 76'' tall" />
         <F label="Project details" value={form.details} onChange={(v) => update("details", v)} textarea />
-        <button disabled={submitting} className="bg-foreground text-background px-8 py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50">
+        <Turnstile ref={turnstile} action="quote" onToken={setToken} />
+        <button disabled={submitting || !token} className="bg-foreground text-background px-8 py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50">
           {submitting ? "Sending…" : "Send request"}
         </button>
       </form>

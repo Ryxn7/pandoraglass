@@ -1,1 +1,10 @@
 project_id = "oxknasyvvsvifxanxvla"
+
+# The forms call these with the publishable key (sb_publishable_...), which is not a
+# JWT, so the gateway's JWT check must be off. Abuse is handled by Turnstile inside
+# each function instead.
+[functions.submit-quote]
+verify_jwt = false
+
+[functions.submit-contact]
+verify_jwt = false

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -18,20 +19,25 @@ function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!token) { toast.error("Please complete the verification first."); return; }
     setSubmitting(true);
     try {
       const { data: res, error } = await supabase.functions.invoke("submit-contact", {
-        body: { ...form, phone: form.phone || null },
+        body: { ...form, phone: form.phone || null, turnstile_token: token },
       });
       if (error || !res?.ok) { toast.error("Could not send. Try again."); return; }
-      toast.success("Message sent. We'll reply soon.");
+      toast.success("Message sent. Check your email for confirmation.");
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch {
       toast.error("Could not send. Check your inputs and try again.");
     } finally {
       setSubmitting(false);
+      turnstile.current?.reset(); // tokens are single-use
     }
   }
 
@@ -68,7 +74,8 @@ function ContactPage() {
           <F label="Phone" value={form.phone} onChange={(v) => update("phone", v)} />
         </div>
         <F label="Message" value={form.message} onChange={(v) => update("message", v)} required textarea />
-        <button disabled={submitting} className="bg-foreground text-background px-8 py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50">
+        <Turnstile ref={turnstile} action="contact" onToken={setToken} />
+        <button disabled={submitting || !token} className="bg-foreground text-background px-8 py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50">
           {submitting ? "Sending…" : "Send message"}
         </button>
       </form>

@@ -1,6 +1,14 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { corsHeaders, escapeHtml, resendSend, INTERNAL_NOTIFY_TO } from "../_shared/cors.ts";
+import { corsHeaders } from "../_shared/cors.ts";
+import { verifyTurnstile } from "../_shared/turnstile.ts";
+import {
+  confirmationEmail,
+  detailsTable,
+  notificationEmail,
+  notifyAddress,
+  resendSend,
+} from "../_shared/email.ts";
 
 const QuoteSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -9,6 +17,7 @@ const QuoteSchema = z.object({
   project_type: z.string().trim().max(200).optional().nullable(),
   dimensions: z.string().trim().max(500).optional().nullable(),
   details: z.string().trim().max(5000).optional().nullable(),
+  turnstile_token: z.string().max(2048),
 });
 
 Deno.serve(async (req) => {
@@ -22,8 +31,12 @@ Deno.serve(async (req) => {
   let parsed;
   try {
     parsed = QuoteSchema.parse(await req.json());
-  } catch (e) {
+  } catch {
     return json({ ok: false, error: "invalid_input" }, 400);
+  }
+
+  if (!(await verifyTurnstile(parsed.turnstile_token, "quote", req))) {
+    return json({ ok: false, error: "captcha_failed" }, 403);
   }
 
   const supabase = createClient(
@@ -44,60 +57,34 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "db_insert" }, 500);
   }
 
-  const row = (label: string, value?: string | null) =>
-    value
-      ? `<tr><td style="padding:6px 12px 6px 0;color:#666;font-size:13px;vertical-align:top;">${label}</td><td style="padding:6px 0;font-size:14px;color:#111;">${escapeHtml(value)}</td></tr>`
-      : "";
+  const table = detailsTable([
+    ["Name", parsed.name],
+    ["Email", parsed.email],
+    ["Phone", parsed.phone],
+    ["Project type", parsed.project_type],
+    ["Dimensions", parsed.dimensions],
+    ["Details", parsed.details],
+  ]);
 
-  const detailsTable = `
-    <table style="width:100%;border-collapse:collapse;">
-      ${row("Name", parsed.name)}
-      ${row("Email", parsed.email)}
-      ${row("Phone", parsed.phone)}
-      ${row("Project type", parsed.project_type)}
-      ${row("Dimensions", parsed.dimensions)}
-      ${row("Details", parsed.details)}
-    </table>`;
-
-  const notifyHtml = `<!doctype html>
-<html><body style="margin:0;background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#111;">
-  <div style="max-width:560px;margin:0 auto;padding:40px 24px;">
-    <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#666;margin-bottom:12px;">Pandora Glass Inc.</div>
-    <h1 style="font-size:22px;font-weight:500;margin:0 0 16px;">New quote request</h1>
-    <p style="font-size:14px;line-height:1.6;color:#444;margin:0 0 24px;">Reply to respond directly to the customer.</p>
-    ${detailsTable}
-  </div>
-</body></html>`;
-
-  const confirmHtml = `<!doctype html>
-<html><body style="margin:0;background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#111;">
-  <div style="max-width:560px;margin:0 auto;padding:40px 24px;">
-    <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#666;margin-bottom:12px;">Pandora Glass Inc.</div>
-    <h1 style="font-size:24px;font-weight:500;margin:0 0 16px;">We received your quote request</h1>
-    <p style="font-size:14px;line-height:1.6;color:#444;margin:0 0 24px;">
-      Hi ${escapeHtml(parsed.name)}, thanks for reaching out. We'll review the details below and get back to you within one business day.
-    </p>
-    <div style="border-top:1px solid #e5e5e5;padding-top:16px;margin-top:16px;">
-      <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#666;margin-bottom:8px;">Your submission</div>
-      ${detailsTable}
-    </div>
-    <p style="font-size:13px;line-height:1.6;color:#666;margin-top:32px;">
-      If anything is missing or wrong, just reply to this email.<br/>— Pandora Glass Inc.
-    </p>
-  </div>
-</body></html>`;
-
+  const notifyTo = notifyAddress();
   await Promise.allSettled([
-    resendSend({
-      to: [INTERNAL_NOTIFY_TO],
-      reply_to: parsed.email,
-      subject: `New quote request from ${parsed.name}`,
-      html: notifyHtml,
-    }),
+    notifyTo
+      ? resendSend({
+        to: [notifyTo],
+        reply_to: parsed.email,
+        subject: `New quote request from ${parsed.name}`,
+        html: notificationEmail("New quote request", table),
+      })
+      : Promise.resolve(console.error("NOTIFY_EMAIL is not configured")),
     resendSend({
       to: [parsed.email],
       subject: "We received your quote request",
-      html: confirmHtml,
+      html: confirmationEmail(
+        parsed.name,
+        "We received your quote request",
+        "thanks for reaching out. We'll review the details below and get back to you within one business day.",
+        table,
+      ),
     }),
   ]);
 

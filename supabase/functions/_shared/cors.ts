@@ -1,15 +1,43 @@
-const ALLOWED_ORIGINS = [
-  "https://pandoraglass.ca",
-  "https://www.pandoraglass.ca",
-  "http://localhost:8080",
-  "http://localhost:5173",
-];
+// Which sites may call these functions, and which page hostnames Turnstile may vouch for.
+
+// Production hostnames. Extra ones (e.g. the Vercel production URL) can be added
+// without a code change via the EXTRA_ALLOWED_HOSTS secret (comma-separated).
+const PROD_HOSTS = ["pandoraglass.ca", "www.pandoraglass.ca"];
+
+// Vercel deployments of this project in the ryxn7s-projects team:
+// pandoraglass-<hash>-ryxn7s-projects.vercel.app and
+// pandoraglass-git-<branch>-ryxn7s-projects.vercel.app
+const VERCEL_PREVIEW = /^pandoraglass-[a-z0-9-]+-ryxn7s-projects\.vercel\.app$/;
+
+// Local dev servers: allowed for CORS only, never accepted as a Turnstile hostname.
+const LOCAL_ORIGINS = ["http://localhost:8080", "http://localhost:5173", "http://localhost:3000"];
+
+function extraHosts(): string[] {
+  return (Deno.env.get("EXTRA_ALLOWED_HOSTS") ?? "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Hostnames a real visitor's page can be served from (used for Turnstile's hostname check). */
+export function isAllowedSiteHost(hostname: string | undefined | null): boolean {
+  if (!hostname) return false;
+  const h = hostname.toLowerCase();
+  return PROD_HOSTS.includes(h) || extraHosts().includes(h) || VERCEL_PREVIEW.test(h);
+}
+
+function isAllowedOrigin(origin: string): boolean {
+  if (LOCAL_ORIGINS.includes(origin)) return true;
+  try {
+    const u = new URL(origin);
+    return u.protocol === "https:" && isAllowedSiteHost(u.hostname);
+  } catch {
+    return false;
+  }
+}
 
 export function corsHeaders(origin: string | null): Record<string, string> {
-  const allow =
-    origin && (ALLOWED_ORIGINS.includes(origin) || origin.endsWith(".lovable.app") || origin.endsWith(".lovableproject.com"))
-      ? origin
-      : "https://pandoraglass.ca";
+  const allow = origin && isAllowedOrigin(origin) ? origin : "https://pandoraglass.ca";
   return {
     "Access-Control-Allow-Origin": allow,
     "Vary": "Origin",
@@ -18,51 +46,3 @@ export function corsHeaders(origin: string | null): Record<string, string> {
     "Access-Control-Max-Age": "86400",
   };
 }
-
-export function escapeHtml(s: string) {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-export function shortId(uuid: string) {
-  return uuid.replace(/-/g, "").slice(0, 8).toUpperCase();
-}
-
-export function fmt(cents: number) {
-  return `$${(cents / 100).toFixed(2)}`;
-}
-
-export async function resendSend(payload: {
-  to: string[];
-  subject: string;
-  html: string;
-  reply_to?: string;
-}) {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const FROM = "Pandora Glass <noreply@pandoraglass.ca>";
-  if (!apiKey) {
-    console.error("RESEND_API_KEY is not configured");
-    return { ok: false as const, error: "missing_api_key" as const };
-  }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, ...payload }),
-    });
-    if (!res.ok) {
-      console.error("Resend send failed", res.status, await res.text());
-      return { ok: false as const, error: `resend_${res.status}` as const };
-    }
-    return { ok: true as const };
-  } catch (err) {
-    console.error("Resend send threw", err);
-    return { ok: false as const, error: "network" as const };
-  }
-}
-
-export const INTERNAL_NOTIFY_TO = "pandoraglassinc@gmail.com";
