@@ -33,3 +33,10 @@ dist-ssr
 
 # Migration backups (contain customer data)
 backup/
+
+# Env files: real values live in .env / .env.local (local) and Vercel (deployed)
+.env*
+!.env.example
+
+# Supabase CLI local state
+supabase/.temp/
