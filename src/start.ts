@@ -1,6 +1,3 @@
-import { createStart } from '@tanstack/react-start';
-import { attachSupabaseAuth } from '@/integrations/supabase/auth-attacher';
+import { createStart } from "@tanstack/react-start";
 
-export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
-}));
+export const startInstance = createStart(() => ({}));

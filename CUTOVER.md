@@ -1,5 +1,10 @@
 # Cutover: pandoraglass.ca → new Supabase + rebuilt Worker
 
+> **Done 2026-12-13.** `main` is live as Worker version `40a6c21c`; live quote and contact forms
+> tested. Steps 9 and 10 are done (v2 Worker and the Worker `RESEND_API_KEY` secret deleted, v2
+> hostname removed from CORS). The one-off scripts in step 5 were removed afterwards; they are in
+> git history at commit `bb90595` if ever needed. Only step 11 remains.
+
 How to switch the live site from the Lovable build (old Supabase project) to the `migration`
 branch (new Supabase project `oxknasyvvsvifxanxvla`), and how to back out.
 

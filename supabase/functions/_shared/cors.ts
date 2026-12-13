@@ -1,12 +1,10 @@
 // Which sites may call these functions, and which page hostnames Turnstile may vouch for.
 
-// Production hostnames, plus the new Cloudflare Worker on workers.dev. Extra ones
-// can be added without a code change via the EXTRA_ALLOWED_HOSTS secret
+// Production hostnames. Extra ones can be added without a code change via the EXTRA_ALLOWED_HOSTS secret
 // (comma-separated).
 const PROD_HOSTS = [
   "pandoraglass.ca",
   "www.pandoraglass.ca",
-  "pandoraglass-v2.ryan406.workers.dev",
 ];
 
 // Local dev servers: allowed for CORS only, never accepted as a Turnstile hostname.
