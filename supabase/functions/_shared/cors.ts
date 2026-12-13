@@ -1,13 +1,13 @@
 // Which sites may call these functions, and which page hostnames Turnstile may vouch for.
 
-// Production hostnames. Extra ones (e.g. the Vercel production URL) can be added
-// without a code change via the EXTRA_ALLOWED_HOSTS secret (comma-separated).
-const PROD_HOSTS = ["pandoraglass.ca", "www.pandoraglass.ca"];
-
-// Vercel deployments of this project in the ryxn7s-projects team:
-// pandoraglass-<hash>-ryxn7s-projects.vercel.app and
-// pandoraglass-git-<branch>-ryxn7s-projects.vercel.app
-const VERCEL_PREVIEW = /^pandoraglass-[a-z0-9-]+-ryxn7s-projects\.vercel\.app$/;
+// Production hostnames, plus the new Cloudflare Worker on workers.dev. Extra ones
+// can be added without a code change via the EXTRA_ALLOWED_HOSTS secret
+// (comma-separated).
+const PROD_HOSTS = [
+  "pandoraglass.ca",
+  "www.pandoraglass.ca",
+  "pandoraglass-v2.ryan406.workers.dev",
+];
 
 // Local dev servers: allowed for CORS only, never accepted as a Turnstile hostname.
 const LOCAL_ORIGINS = ["http://localhost:8080", "http://localhost:5173", "http://localhost:3000"];
@@ -23,7 +23,7 @@ function extraHosts(): string[] {
 export function isAllowedSiteHost(hostname: string | undefined | null): boolean {
   if (!hostname) return false;
   const h = hostname.toLowerCase();
-  return PROD_HOSTS.includes(h) || extraHosts().includes(h) || VERCEL_PREVIEW.test(h);
+  return PROD_HOSTS.includes(h) || extraHosts().includes(h);
 }
 
 function isAllowedOrigin(origin: string): boolean {
