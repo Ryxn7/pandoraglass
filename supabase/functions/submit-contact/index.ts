@@ -21,10 +21,14 @@ const ContactSchema = z.object({
 Deno.serve(async (req) => {
   const cors = corsHeaders(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
+  if (req.method !== "POST")
+    return new Response("Method not allowed", { status: 405, headers: cors });
 
   const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
 
   let data;
   try {
@@ -64,11 +68,11 @@ Deno.serve(async (req) => {
   await Promise.allSettled([
     notifyTo
       ? resendSend({
-        to: [notifyTo],
-        reply_to: data.email,
-        subject: `New message from ${data.name}`,
-        html: notificationEmail("New contact message", table),
-      })
+          to: [notifyTo],
+          reply_to: data.email,
+          subject: `New message from ${data.name}`,
+          html: notificationEmail("New contact message", table),
+        })
       : Promise.resolve(console.error("NOTIFY_EMAIL is not configured")),
     resendSend({
       to: [data.email],

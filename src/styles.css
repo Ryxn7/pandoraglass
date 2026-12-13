@@ -1,11 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
 
 /*
- * Pandora Glass Inc. — Light & Architectural Design System
+ * Pandora Glass — light, architectural design system.
  * Off-white surfaces, deep ink text, hairline rules, generous whitespace.
  */
 
@@ -13,92 +10,44 @@
   --font-display: "Cormorant Garamond", "Times New Roman", serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-ink: var(--ink);
-  --color-paper: var(--paper);
+  --color-border: var(--hairline);
   --color-hairline: var(--hairline);
 }
 
 :root {
-  --radius: 0.25rem;
-
-  /* Architectural palette */
-  --paper: oklch(0.985 0.002 95);          /* warm off-white */
-  --ink: oklch(0.18 0.01 250);             /* near-black charcoal */
-  --hairline: oklch(0.86 0.005 250);       /* thin rule lines */
+  --paper: oklch(0.985 0.002 95); /* warm off-white */
+  --ink: oklch(0.18 0.01 250); /* near-black charcoal */
+  --hairline: oklch(0.86 0.005 250); /* thin rule lines */
 
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--ink);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--ink);
-
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --secondary: oklch(0.96 0.003 250);
-  --secondary-foreground: var(--ink);
   --muted: oklch(0.955 0.003 250);
   --muted-foreground: oklch(0.45 0.01 250);
-  --accent: oklch(0.93 0.005 250);
-  --accent-foreground: var(--ink);
   --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(1 0 0);
-  --border: var(--hairline);
-  --input: var(--hairline);
-  --ring: var(--ink);
-
-  --chart-1: oklch(0.5 0.05 230);
-  --chart-2: oklch(0.65 0.05 200);
-  --chart-3: oklch(0.4 0.04 250);
-  --chart-4: oklch(0.75 0.04 220);
-  --chart-5: oklch(0.55 0.06 210);
-
-  --sidebar: oklch(0.97 0.003 250);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: var(--paper);
-  --sidebar-accent: oklch(0.93 0.005 250);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--hairline);
-  --sidebar-ring: var(--ink);
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { -webkit-font-smoothing: antialiased; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
   }
-  h1, h2, h3, .display {
+  h1,
+  h2,
+  h3,
+  .display {
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: -0.01em;
@@ -110,12 +59,24 @@
     color: var(--muted-foreground);
     font-weight: 500;
   }
-  .hairline { height: 1px; background: var(--hairline); width: 100%; }
+  .hairline {
+    height: 1px;
+    background: var(--hairline);
+    width: 100%;
+  }
 }
 
 @layer utilities {
-  .container-page { max-width: 1280px; margin-inline: auto; padding-inline: 1.5rem; }
-  @media (min-width: 768px) { .container-page { padding-inline: 2.5rem; } }
+  .container-page {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
   .inp {
     width: 100%;
     background: transparent;
@@ -125,28 +86,55 @@
     outline: none;
     border-radius: 2px;
   }
-  .inp:focus { border-color: var(--foreground); }
+  .inp:focus {
+    border-color: var(--foreground);
+  }
 }
 
 /* Scroll reveal */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-.reveal[data-variant="fade-in"] { transform: none; }
-.reveal[data-variant="scale-in"] { transform: scale(0.96); }
+.reveal[data-variant="fade-in"] {
+  transform: none;
+}
+.reveal[data-variant="scale-in"] {
+  transform: scale(0.96);
+}
 .reveal[data-shown="true"] {
   opacity: 1;
   transform: none;
 }
 
+/* Lightbox / overlay entrance */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 200ms ease-out;
+}
+
 /* Cinematic hero animations */
 @keyframes ken-burns {
-  0%   { transform: scale(1.05) translate(0, 0); }
-  50%  { transform: scale(1.12) translate(-1.5%, -1%); }
-  100% { transform: scale(1.05) translate(0, 0); }
+  0% {
+    transform: scale(1.05) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.12) translate(-1.5%, -1%);
+  }
+  100% {
+    transform: scale(1.05) translate(0, 0);
+  }
 }
 .animate-ken-burns {
   animation: ken-burns 28s ease-in-out infinite;
@@ -154,14 +142,29 @@
 }
 
 @keyframes bob {
-  0%, 100% { transform: translateY(0); opacity: 0.7; }
-  50%      { transform: translateY(6px); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
 }
 .animate-bob {
   animation: bob 2.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .animate-ken-burns, .animate-bob { animation: none !important; }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-ken-burns,
+  .animate-bob,
+  .animate-fade-in {
+    animation: none !important;
+  }
 }

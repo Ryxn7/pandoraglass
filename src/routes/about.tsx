@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageTitle } from "@/content/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Pandora Glass Inc." },
-      { name: "description", content: "Custom glass fabricators serving homeowners, designers and contractors. Frameless showers, railings, mirrors and architectural glass — built to spec." },
+      { title: pageTitle("About") },
+      {
+        name: "description",
+        content:
+          "Custom glass fabricators serving homeowners, designers and contractors. Frameless showers, railings, mirrors and architectural glass — built to spec.",
+      },
     ],
   }),
   component: AboutPage,
@@ -18,8 +23,8 @@ function AboutPage() {
         Custom glass, made to your exact specs.
       </h1>
       <p className="mt-6 text-lg md:text-xl text-foreground/80 max-w-2xl leading-relaxed">
-        We don't sell off-the-shelf panels. Every piece we cut, temper and install
-        is measured, fabricated and finished for one specific project — yours.
+        We don't sell off-the-shelf panels. Every piece we cut, temper and install is measured,
+        fabricated and finished for one specific project — yours.
       </p>
 
       <div className="hairline mt-14" />
@@ -28,22 +33,20 @@ function AboutPage() {
         <div className="md:col-span-8 space-y-5 text-foreground/90">
           <p>
             <span className="font-medium text-foreground">Custom glass is what we do.</span>{" "}
-            Frameless showers shaped to a tiled niche. Railing panels notched around posts.
-            Mirrors cut to a tricky alcove. Storefronts engineered to a designer's drawings.
-            If it's made of glass and it has to fit something, we build it from scratch.
+            Frameless showers shaped to a tiled niche. Railing panels notched around posts. Mirrors
+            cut to a tricky alcove. Storefronts engineered to a designer's drawings. If it's made of
+            glass and it has to fit something, we build it from scratch.
           </p>
           <p>
-            We're a glass and mirror fabricator serving homeowners, designers and
-            contractors. From a single bevelled mirror to multi-floor railing systems, every
-            job is templated on site, fabricated in our shop and installed with care.
+            We're a glass and mirror fabricator serving homeowners, designers and contractors. From
+            a single bevelled mirror to multi-floor railing systems, every job is templated on site,
+            fabricated in our shop and installed with care.
           </p>
           <p>
-            Our shop runs tempering, laminating, CNC cutting, edging and bending in-house —
-            so we control the schedule end-to-end and stand behind every panel we produce.
+            Our shop runs tempering, laminating, CNC cutting, edging and bending in-house — so we
+            control the schedule end-to-end and stand behind every panel we produce.
           </p>
-          <p>
-            Straight talk, accurate quotes, timelines we can keep.
-          </p>
+          <p>Straight talk, accurate quotes, timelines we can keep.</p>
         </div>
       </div>
 

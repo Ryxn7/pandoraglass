@@ -1,49 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
+import { useState } from "react";
+import { Turnstile } from "@/components/Turnstile";
+import { SelectField, TextAreaField, TextField } from "@/components/FormField";
+import { useProtectedSubmit } from "@/hooks/useProtectedSubmit";
+import { pageTitle } from "@/content/site";
+
+const PROJECT_TYPES = [
+  "Shower enclosure",
+  "Mirror",
+  "Glass railing",
+  "Custom glass",
+  "Repair / replacement",
+  "Other",
+] as const;
+
+const EMPTY = { name: "", email: "", phone: "", project_type: "", dimensions: "", details: "" };
 
 export const Route = createFileRoute("/quote")({
   head: () => ({
     meta: [
-      { title: "Request a Quote — Pandora Glass Inc." },
-      { name: "description", content: "Tell us about your custom glass, mirror or shower project. We respond within one business day." },
+      { title: pageTitle("Request a Quote") },
+      {
+        name: "description",
+        content:
+          "Tell us about your custom glass, mirror or shower project. We respond within one business day.",
+      },
     ],
   }),
   component: QuotePage,
 });
 
 function QuotePage() {
-  const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({
-    name: "", email: "", phone: "", project_type: "", dimensions: "", details: "",
+  const [form, setForm] = useState(EMPTY);
+  const set = (k: keyof typeof EMPTY) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const { submit, submitting, canSubmit, turnstile } = useProtectedSubmit("submit-quote", {
+    success: "Quote request sent. Check your email for confirmation.",
+    failure: "Could not submit. Try again.",
   });
-  const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const [token, setToken] = useState<string | null>(null);
-  const turnstile = useRef<TurnstileHandle>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!token) { toast.error("Please complete the verification first."); return; }
-    setSubmitting(true);
-    try {
-      const { data: res, error } = await supabase.functions.invoke("submit-quote", {
-        body: { ...form, turnstile_token: token },
-      });
-      if (error || !res?.ok) {
-        toast.error("Could not submit. Try again.");
-        return;
-      }
-      toast.success("Quote request sent. Check your email for confirmation.");
-      setForm({ name: "", email: "", phone: "", project_type: "", dimensions: "", details: "" });
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not submit. Try again.");
-    } finally {
-      setSubmitting(false);
-      turnstile.current?.reset(); // tokens are single-use
-    }
+    if (await submit(form)) setForm(EMPTY);
   }
 
   return (
@@ -56,49 +53,52 @@ function QuotePage() {
 
       <form onSubmit={onSubmit} className="mt-12 space-y-6">
         <div className="grid sm:grid-cols-2 gap-6">
-          <F label="Full name" value={form.name} onChange={(v) => update("name", v)} required />
-          <F label="Email" type="email" value={form.email} onChange={(v) => update("email", v)} required />
+          <TextField
+            label="Full name"
+            autoComplete="name"
+            value={form.name}
+            onChange={set("name")}
+            required
+          />
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={set("email")}
+            required
+          />
         </div>
         <div className="grid sm:grid-cols-2 gap-6">
-          <F label="Phone" value={form.phone} onChange={(v) => update("phone", v)} />
-          <Sel label="Project type" value={form.project_type} onChange={(v) => update("project_type", v)}
-            options={["Shower enclosure", "Mirror", "Glass railing", "Custom glass", "Repair / replacement", "Other"]} />
+          <TextField
+            label="Phone"
+            type="tel"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={set("phone")}
+          />
+          <SelectField
+            label="Project type"
+            value={form.project_type}
+            onChange={set("project_type")}
+            options={PROJECT_TYPES}
+          />
         </div>
-        <F label="Approximate dimensions" value={form.dimensions} onChange={(v) => update("dimensions", v)} placeholder="e.g. 60'' wide × 76'' tall" />
-        <F label="Project details" value={form.details} onChange={(v) => update("details", v)} textarea />
-        <Turnstile ref={turnstile} action="quote" onToken={setToken} />
-        <button disabled={submitting || !token} className="bg-foreground text-background px-8 py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50">
+        <TextField
+          label="Approximate dimensions"
+          value={form.dimensions}
+          onChange={set("dimensions")}
+          placeholder="e.g. 60'' wide × 76'' tall"
+        />
+        <TextAreaField label="Project details" value={form.details} onChange={set("details")} />
+        <Turnstile action="quote" {...turnstile} />
+        <button
+          disabled={!canSubmit}
+          className="bg-foreground text-background px-8 py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50"
+        >
           {submitting ? "Sending…" : "Send request"}
         </button>
       </form>
     </div>
-  );
-}
-
-function F({ label, value, onChange, type = "text", required, textarea, placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean; textarea?: boolean; placeholder?: string }) {
-  return (
-    <label className="block">
-      <span className="eyebrow block mb-2">{label}{required && " *"}</span>
-      {textarea ? (
-        <textarea value={value} onChange={(e) => onChange(e.target.value)} required={required} rows={5} placeholder={placeholder}
-          className="w-full bg-transparent border-b border-hairline focus:border-foreground outline-none py-2 text-sm" />
-      ) : (
-        <input type={type} value={value} onChange={(e) => onChange(e.target.value)} required={required} placeholder={placeholder}
-          className="w-full bg-transparent border-b border-hairline focus:border-foreground outline-none py-2 text-sm" />
-      )}
-    </label>
-  );
-}
-
-function Sel({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {
-  return (
-    <label className="block">
-      <span className="eyebrow block mb-2">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-transparent border-b border-hairline focus:border-foreground outline-none py-2 text-sm">
-        <option value="">Select…</option>
-        {options.map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
-    </label>
   );
 }

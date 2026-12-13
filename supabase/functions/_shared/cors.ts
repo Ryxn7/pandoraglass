@@ -2,10 +2,7 @@
 
 // Production hostnames. Extra ones can be added without a code change via the EXTRA_ALLOWED_HOSTS secret
 // (comma-separated).
-const PROD_HOSTS = [
-  "pandoraglass.ca",
-  "www.pandoraglass.ca",
-];
+const PROD_HOSTS = ["pandoraglass.ca", "www.pandoraglass.ca"];
 
 // Local dev servers: allowed for CORS only, never accepted as a Turnstile hostname.
 const LOCAL_ORIGINS = ["http://localhost:8080", "http://localhost:5173", "http://localhost:3000"];
@@ -38,7 +35,7 @@ export function corsHeaders(origin: string | null): Record<string, string> {
   const allow = origin && isAllowedOrigin(origin) ? origin : "https://pandoraglass.ca";
   return {
     "Access-Control-Allow-Origin": allow,
-    "Vary": "Origin",
+    Vary: "Origin",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Max-Age": "86400",

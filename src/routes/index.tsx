@@ -1,59 +1,81 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import heroImg from "@/assets/hero-shower.jpg";
-import railingImg from "@/assets/gallery-railing.jpg";
-import mirrorImg from "@/assets/gallery-mirror.jpg";
-import storefrontImg from "@/assets/gallery-storefront.jpg";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { GALLERY_STALE_TIME, getCollections } from "@/lib/gallery";
+import { site } from "@/content/site";
+
+const CAPABILITIES = [
+  ["Custom Glass", "Tempered, laminated, low-iron and patterned glass cut to specification."],
+  ["Mirrors", "Wall mirrors, vanity mirrors, gym mirrors and custom shapes with polished edges."],
+  [
+    "Shower Enclosures",
+    "Frameless and semi-frameless enclosures fabricated and installed in-house.",
+  ],
+  ["Glass Railings", "Interior and exterior railings, from spigot-mount to standoff systems."],
+  ["Storefronts", "Commercial storefronts and architectural glass packages."],
+  ["Repairs & Replacements", "Same-week service for broken panels and worn-out hardware."],
+] as const;
 
 export const Route = createFileRoute("/")({
+  loader: () => getCollections(),
+  staleTime: GALLERY_STALE_TIME,
   head: () => ({
     meta: [
-      { title: "Pandora Glass Inc. — Custom Glass & Mirror Fabrication" },
-      { name: "description", content: "Custom glass and mirror fabrication for shower enclosures, railings, storefronts and architectural projects. Built sharp. Built to last." },
+      { title: `${site.name} — Custom Glass & Mirror Fabrication` },
+      {
+        name: "description",
+        content:
+          "Custom glass and mirror fabrication for shower enclosures, railings, storefronts and architectural projects. Built sharp. Built to last.",
+      },
     ],
   }),
   component: Index,
 });
 
-function Index() {
-  const heroRef = useRef<HTMLDivElement | null>(null);
-  const [parallax, setParallax] = useState(0);
-
+/** Moves the hero image at ~30% of scroll speed, writing the transform directly (no re-renders). */
+function useParallax(factor = 0.3, max = 240) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        const y = window.scrollY;
-        // translate the hero image at ~30% scroll speed
-        setParallax(Math.min(y * 0.3, 240));
+        if (ref.current) {
+          ref.current.style.transform = `translate3d(0, ${Math.min(window.scrollY * factor, max)}px, 0)`;
+        }
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [factor, max]);
+  return ref;
+}
+
+function Index() {
+  const collections = Route.useLoaderData();
+  const featured = collections.slice(0, 3);
+  const more = collections.slice(3);
+  const parallaxRef = useParallax();
 
   return (
     <>
       {/* CINEMATIC HERO */}
       <section
-        ref={heroRef}
         className="relative w-full overflow-hidden bg-black"
         style={{ height: "min(92vh, 980px)" }}
       >
-        <div
-          className="absolute inset-0 will-change-transform"
-          style={{ transform: `translate3d(0, ${parallax}px, 0)` }}
-        >
+        <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
           <img
             src={heroImg}
             alt="Frameless glass shower enclosure with chrome hardware"
+            fetchPriority="high"
             className="w-full h-[115%] object-cover animate-ken-burns"
           />
           {/* gradient overlay for legibility */}
@@ -68,8 +90,8 @@ function Index() {
               Where precision meets professional excellence.
             </h1>
             <p className="mt-6 text-base md:text-lg text-white/80 max-w-xl">
-              Custom shower enclosures, mirrors, railings and architectural glass —
-              cut, edged, tempered and installed by our in-house team.
+              Custom shower enclosures, mirrors, railings and architectural glass — cut, edged,
+              tempered and installed by our in-house team.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
               <Link
@@ -78,7 +100,10 @@ function Index() {
               >
                 Request a quote <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/products" className="text-sm text-white border-b border-white/80 pb-0.5 hover:opacity-80">
+              <Link
+                to="/products"
+                className="text-sm text-white border-b border-white/80 pb-0.5 hover:opacity-80"
+              >
                 Explore products
               </Link>
             </div>
@@ -100,14 +125,7 @@ function Index() {
             </h2>
           </Reveal>
           <div className="md:col-span-8 grid sm:grid-cols-2 gap-x-10 gap-y-8">
-            {[
-              ["Custom Glass", "Tempered, laminated, low-iron and patterned glass cut to specification."],
-              ["Mirrors", "Wall mirrors, vanity mirrors, gym mirrors and custom shapes with polished edges."],
-              ["Shower Enclosures", "Frameless and semi-frameless enclosures fabricated and installed in-house."],
-              ["Glass Railings", "Interior and exterior railings, from spigot-mount to standoff systems."],
-              ["Storefronts", "Commercial storefronts and architectural glass packages."],
-              ["Repairs & Replacements", "Same-week service for broken panels and worn-out hardware."],
-            ].map(([title, body], i) => (
+            {CAPABILITIES.map(([title, body], i) => (
               <Reveal key={title} delay={i * 70}>
                 <h3 className="text-base font-medium">{title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{body}</p>
@@ -129,30 +147,30 @@ function Index() {
               Click any collection to see the full set of project photos.
             </p>
           </Reveal>
-          <Link to="/gallery" className="text-sm border-b border-foreground pb-0.5 hover:opacity-70">
+          <Link
+            to="/gallery"
+            className="text-sm border-b border-foreground pb-0.5 hover:opacity-70"
+          >
             View all
           </Link>
         </div>
         <div className="grid md:grid-cols-3 gap-6">
-          {[
-            { src: heroImg, label: "Frameless Showers", slug: "frameless-showers" },
-            { src: railingImg, label: "Glass Railings", slug: "glass-railings" },
-            { src: mirrorImg, label: "Custom Mirrors", slug: "mirrors" },
-          ].map((g, i) => (
-            <Reveal key={g.slug} as="figure" delay={i * 100}>
-              <Link to="/gallery/$slug" params={{ slug: g.slug }} className="group block">
-                <div className="overflow-hidden bg-muted">
-                  <img
-                    src={g.src}
-                    alt={g.label}
-                    width={1280}
-                    height={1280}
-                    loading="lazy"
-                    className="w-full aspect-square object-cover group-hover:scale-[1.04] transition-transform duration-[900ms]"
-                  />
+          {featured.map((c, i) => (
+            <Reveal key={c.slug} as="figure" delay={i * 100}>
+              <Link to="/gallery/$slug" params={{ slug: c.slug }} className="group block">
+                <div className="overflow-hidden bg-muted aspect-square">
+                  {c.cover && (
+                    <img
+                      src={c.cover}
+                      alt={c.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-[900ms]"
+                    />
+                  )}
                 </div>
                 <figcaption className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{g.label}</span>
+                  <span className="text-sm font-medium">{c.title}</span>
                   <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors">
                     View collection →
                   </span>
@@ -162,15 +180,21 @@ function Index() {
           ))}
         </div>
 
-        <Reveal className="mt-10 text-center">
-          <Link
-            to="/gallery/$slug"
-            params={{ slug: "storefronts" }}
-            className="text-sm text-muted-foreground hover:text-foreground border-b border-hairline hover:border-foreground pb-0.5 transition-colors"
-          >
-            Also see: Storefronts &amp; Architectural →
-          </Link>
-        </Reveal>
+        {more.length > 0 && (
+          <Reveal className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <span>Also see:</span>
+            {more.map((c) => (
+              <Link
+                key={c.slug}
+                to="/gallery/$slug"
+                params={{ slug: c.slug }}
+                className="hover:text-foreground border-b border-hairline hover:border-foreground pb-0.5 transition-colors"
+              >
+                {c.title} →
+              </Link>
+            ))}
+          </Reveal>
+        )}
       </section>
 
       {/* CTA */}
@@ -183,8 +207,8 @@ function Index() {
           </Reveal>
           <Reveal delay={120}>
             <p className="text-muted-foreground max-w-md">
-              Custom glass and mirror jobs are quoted individually. Send your dimensions and a
-              short description — we'll respond within one business day.
+              Custom glass and mirror jobs are quoted individually. Send your dimensions and a short
+              description — we'll respond within one business day.
             </p>
             <Link
               to="/quote"

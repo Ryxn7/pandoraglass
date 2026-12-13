@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { NotFoundPage } from "@/components/NotFoundPage";
+import { pageTitle } from "@/content/site";
 import { productBySlug, products } from "@/content/products";
 
 export const Route = createFileRoute("/products_/$slug")({
@@ -10,10 +12,12 @@ export const Route = createFileRoute("/products_/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Product not found — Pandora Glass Inc." }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: pageTitle("Product not found") }, { name: "robots", content: "noindex" }],
+      };
     }
     const { product } = loaderData;
-    const title = `${product.name} — Pandora Glass Inc.`;
+    const title = pageTitle(product.name);
     return {
       meta: [
         { title },
@@ -25,21 +29,7 @@ export const Route = createFileRoute("/products_/$slug")({
   },
   component: ProductPage,
   notFoundComponent: () => (
-    <div className="container-page py-32 text-center">
-      <div className="eyebrow mb-3">404</div>
-      <h1 className="display text-4xl">Product not found</h1>
-      <Link to="/products" className="inline-block mt-6 text-sm border-b border-foreground pb-0.5">
-        Back to products
-      </Link>
-    </div>
-  ),
-  errorComponent: () => (
-    <div className="container-page py-32 text-center">
-      <h1 className="display text-3xl">Something went wrong</h1>
-      <Link to="/products" className="inline-block mt-6 text-sm border-b border-foreground pb-0.5">
-        Back to products
-      </Link>
-    </div>
+    <NotFoundPage title="Product not found" backTo="/products" backLabel="Back to products" />
   ),
 });
 
@@ -50,7 +40,10 @@ function ProductPage() {
 
   return (
     <div className="container-page py-16 md:py-24 max-w-5xl">
-      <Link to="/products" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+      <Link
+        to="/products"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
         <ArrowLeft className="h-4 w-4" /> All products
       </Link>
 
@@ -64,7 +57,9 @@ function ProductPage() {
         <div className="md:col-span-5">
           <div className="aspect-square bg-muted flex items-center justify-center relative">
             <div className="absolute inset-0 bg-gradient-to-br from-foreground/[0.04] to-foreground/[0.15]" />
-            <span className="relative text-xs tracking-widest uppercase text-foreground/50">{product.category}</span>
+            <span className="relative text-xs tracking-widest uppercase text-foreground/50">
+              {product.category}
+            </span>
           </div>
         </div>
       </div>
@@ -75,7 +70,7 @@ function ProductPage() {
         <div>
           <div className="eyebrow mb-4">Details</div>
           <ul className="space-y-3">
-            {product.details.map((d: string) => (
+            {product.details.map((d) => (
               <li key={d} className="text-sm text-foreground/85 leading-relaxed pl-4 relative">
                 <span className="absolute left-0 top-2 w-1.5 h-px bg-foreground/60" />
                 {d}
@@ -86,7 +81,7 @@ function ProductPage() {
         <div>
           <div className="eyebrow mb-4">Typical uses</div>
           <ul className="space-y-3">
-            {product.uses.map((u: string) => (
+            {product.uses.map((u) => (
               <li key={u} className="text-sm text-foreground/85 leading-relaxed pl-4 relative">
                 <span className="absolute left-0 top-2 w-1.5 h-px bg-foreground/60" />
                 {u}
@@ -99,11 +94,18 @@ function ProductPage() {
       <div className="mt-20 border-t border-hairline pt-12 flex flex-wrap gap-6 items-center justify-between">
         <div>
           <div className="eyebrow mb-2">Next product</div>
-          <Link to="/products/$slug" params={{ slug: next.slug }} className="display text-2xl hover:underline">
+          <Link
+            to="/products/$slug"
+            params={{ slug: next.slug }}
+            className="display text-2xl hover:underline"
+          >
             {next.name} →
           </Link>
         </div>
-        <Link to="/quote" className="bg-foreground text-background px-6 py-3 text-sm tracking-wide hover:opacity-90 transition">
+        <Link
+          to="/quote"
+          className="bg-foreground text-background px-6 py-3 text-sm tracking-wide hover:opacity-90 transition"
+        >
           Request a quote
         </Link>
       </div>

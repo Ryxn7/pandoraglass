@@ -23,10 +23,14 @@ const QuoteSchema = z.object({
 Deno.serve(async (req) => {
   const cors = corsHeaders(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
+  if (req.method !== "POST")
+    return new Response("Method not allowed", { status: 405, headers: cors });
 
   const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
 
   let parsed;
   try {
@@ -70,11 +74,11 @@ Deno.serve(async (req) => {
   await Promise.allSettled([
     notifyTo
       ? resendSend({
-        to: [notifyTo],
-        reply_to: parsed.email,
-        subject: `New quote request from ${parsed.name}`,
-        html: notificationEmail("New quote request", table),
-      })
+          to: [notifyTo],
+          reply_to: parsed.email,
+          subject: `New quote request from ${parsed.name}`,
+          html: notificationEmail("New quote request", table),
+        })
       : Promise.resolve(console.error("NOTIFY_EMAIL is not configured")),
     resendSend({
       to: [parsed.email],

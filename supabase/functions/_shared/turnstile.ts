@@ -16,7 +16,8 @@ export async function verifyTurnstile(
   if (typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
 
   const body = new URLSearchParams({ secret, response: token });
-  const ip = req.headers.get("cf-connecting-ip") ??
+  const ip =
+    req.headers.get("cf-connecting-ip") ??
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (ip) body.set("remoteip", ip);
 
@@ -29,7 +30,8 @@ export async function verifyTurnstile(
     });
     if (!res.ok) throw new Error(`siteverify ${res.status}`);
     const result = await res.json();
-    const ok = result.success === true &&
+    const ok =
+      result.success === true &&
       result.action === expectedAction &&
       isAllowedSiteHost(result.hostname);
     if (!ok) {

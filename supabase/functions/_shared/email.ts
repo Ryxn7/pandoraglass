@@ -50,8 +50,9 @@ export async function resendSend(payload: {
 export function detailsTable(rows: [string, string | null | undefined][]) {
   const tr = rows
     .filter(([, v]) => v)
-    .map(([label, v]) =>
-      `<tr><td style="padding:6px 12px 6px 0;color:#666;font-size:13px;vertical-align:top;">${label}</td><td style="padding:6px 0;font-size:14px;color:#111;white-space:pre-wrap;">${escapeHtml(v!)}</td></tr>`
+    .map(
+      ([label, v]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#666;font-size:13px;vertical-align:top;">${label}</td><td style="padding:6px 0;font-size:14px;color:#111;white-space:pre-wrap;">${escapeHtml(v!)}</td></tr>`,
     )
     .join("");
   return `<table style="width:100%;border-collapse:collapse;">${tr}</table>`;

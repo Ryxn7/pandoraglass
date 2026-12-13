@@ -9,7 +9,9 @@ type TurnstileApi = {
   remove: (id: string) => void;
 };
 declare global {
-  interface Window { turnstile?: TurnstileApi }
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
 }
 
 export type TurnstileHandle = { reset: () => void };
@@ -24,8 +26,12 @@ function loadTurnstile(): Promise<TurnstileApi> {
     const s = document.createElement("script");
     s.src = SCRIPT_SRC;
     s.async = true;
-    s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile missing")));
-    s.onerror = () => { loading = null; reject(new Error("turnstile script failed to load")); };
+    s.onload = () =>
+      window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile missing"));
+    s.onerror = () => {
+      loading = null;
+      reject(new Error("turnstile script failed to load"));
+    };
     document.head.appendChild(s);
   });
   return loading;
@@ -47,12 +53,16 @@ export function Turnstile({
   const onTokenRef = useRef(onToken);
   onTokenRef.current = onToken;
 
-  useImperativeHandle(ref, () => ({
-    reset() {
-      onTokenRef.current(null);
-      if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
-    },
-  }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      reset() {
+        onTokenRef.current(null);
+        if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
+      },
+    }),
+    [],
+  );
 
   useEffect(() => {
     if (!SITE_KEY || !el.current) return;
@@ -78,7 +88,11 @@ export function Turnstile({
   }, [action]);
 
   if (!SITE_KEY) {
-    return <p className="text-xs text-destructive">Spam protection isn't configured (VITE_TURNSTILE_SITE_KEY).</p>;
+    return (
+      <p className="text-xs text-destructive">
+        Spam protection isn't configured (VITE_TURNSTILE_SITE_KEY).
+      </p>
+    );
   }
   return <div ref={el} />;
 }

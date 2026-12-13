@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadImage } from "@/lib/media";
+import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -21,14 +22,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 
-type Collection = {
-  id: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  cover_image_url: string | null;
-  sort_order: number;
-};
+type Collection = Tables<"gallery_collections">;
 
 export function CollectionsManager() {
   const [items, setItems] = useState<Collection[]>([]);
@@ -39,7 +33,9 @@ export function CollectionsManager() {
     const { data } = await supabase.from("gallery_collections").select("*").order("sort_order");
     setItems((data ?? []) as Collection[]);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -59,7 +55,10 @@ export function CollectionsManager() {
       supabase.from("gallery_collections").update({ sort_order: i }).eq("id", it.id),
     );
     const r = await Promise.all(updates);
-    if (r.some((x) => x.error)) { toast.error("Couldn't save order"); load(); }
+    if (r.some((x) => x.error)) {
+      toast.error("Couldn't save order");
+      load();
+    }
   }
 
   async function uploadCover(file: File) {
@@ -95,7 +94,8 @@ export function CollectionsManager() {
   async function del(id: string) {
     if (!confirm("Delete this collection? Photos inside will become unassigned.")) return;
     const { error } = await supabase.from("gallery_collections").delete().eq("id", id);
-    if (error) toast.error(error.message); else load();
+    if (error) toast.error(error.message);
+    else load();
   }
 
   return (
@@ -103,10 +103,20 @@ export function CollectionsManager() {
       <div className="flex justify-between items-center mb-4">
         <div>
           <h2 className="text-sm font-medium">Collections ({items.length})</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Drag to reorder how they appear on the public gallery page.</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Drag to reorder how they appear on the public gallery page.
+          </p>
         </div>
         <button
-          onClick={() => setEditing({ slug: "", title: "", description: "", cover_image_url: "", sort_order: items.length })}
+          onClick={() =>
+            setEditing({
+              slug: "",
+              title: "",
+              description: "",
+              cover_image_url: "",
+              sort_order: items.length,
+            })
+          }
           className="bg-foreground text-background px-4 py-2 text-xs"
         >
           Add collection
@@ -117,7 +127,12 @@ export function CollectionsManager() {
         <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
             {items.map((c) => (
-              <CollectionTile key={c.id} c={c} onEdit={() => setEditing(c)} onDelete={() => del(c.id)} />
+              <CollectionTile
+                key={c.id}
+                c={c}
+                onEdit={() => setEditing(c)}
+                onDelete={() => del(c.id)}
+              />
             ))}
             {items.length === 0 && (
               <div className="col-span-full p-6 text-center text-sm text-muted-foreground border border-dashed border-hairline">
@@ -131,31 +146,67 @@ export function CollectionsManager() {
       {editing && (
         <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4 overflow-auto">
           <form
-            onSubmit={(e) => { e.preventDefault(); save(editing); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              save(editing);
+            }}
             className="bg-background w-full max-w-lg border border-hairline p-6 space-y-4 max-h-[90vh] overflow-auto"
           >
             <h3 className="display text-xl">{editing.id ? "Edit" : "New"} collection</h3>
             <label className="block">
               <span className="eyebrow block mb-1.5">Title</span>
-              <input required className="inp" value={editing.title ?? ""} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
+              <input
+                required
+                className="inp"
+                value={editing.title ?? ""}
+                onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+              />
             </label>
             <label className="block">
               <span className="eyebrow block mb-1.5">Slug</span>
-              <input required className="inp" value={editing.slug ?? ""} onChange={(e) => setEditing({ ...editing, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} />
+              <input
+                required
+                className="inp"
+                value={editing.slug ?? ""}
+                onChange={(e) =>
+                  setEditing({
+                    ...editing,
+                    slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+                  })
+                }
+              />
             </label>
             <label className="block">
               <span className="eyebrow block mb-1.5">Description</span>
-              <textarea className="inp" value={editing.description ?? ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+              <textarea
+                className="inp"
+                value={editing.description ?? ""}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+              />
             </label>
             <label className="block">
               <span className="eyebrow block mb-1.5">Cover image</span>
-              <input className="inp" placeholder="URL or upload below" value={editing.cover_image_url ?? ""} onChange={(e) => setEditing({ ...editing, cover_image_url: e.target.value })} />
-              <input type="file" accept="image/*" className="mt-2 text-xs" onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])} />
+              <input
+                className="inp"
+                placeholder="URL or upload below"
+                value={editing.cover_image_url ?? ""}
+                onChange={(e) => setEditing({ ...editing, cover_image_url: e.target.value })}
+              />
+              <input
+                type="file"
+                accept="image/*"
+                className="mt-2 text-xs"
+                onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])}
+              />
               {uploading && <div className="text-xs mt-1">Uploading…</div>}
-              {editing.cover_image_url && <img src={editing.cover_image_url} alt="" className="mt-2 h-24 object-cover" />}
+              {editing.cover_image_url && (
+                <img src={editing.cover_image_url} alt="" className="mt-2 h-24 object-cover" />
+              )}
             </label>
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setEditing(null)}>Cancel</button>
+              <button type="button" onClick={() => setEditing(null)}>
+                Cancel
+              </button>
               <button className="bg-foreground text-background px-4 py-2 text-sm">Save</button>
             </div>
           </form>
@@ -165,11 +216,29 @@ export function CollectionsManager() {
   );
 }
 
-function CollectionTile({ c, onEdit, onDelete }: { c: Collection; onEdit: () => void; onDelete: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: c.id });
-  const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
+function CollectionTile({
+  c,
+  onEdit,
+  onDelete,
+}: {
+  c: Collection;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: c.id,
+  });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+  };
   return (
-    <div ref={setNodeRef} style={style} className="group relative border border-hairline p-3 bg-background">
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="group relative border border-hairline p-3 bg-background"
+    >
       <button
         {...attributes}
         {...listeners}
@@ -178,14 +247,23 @@ function CollectionTile({ c, onEdit, onDelete }: { c: Collection; onEdit: () => 
       >
         <GripVertical className="h-4 w-4" />
       </button>
-      {c.cover_image_url
-        ? <img src={c.cover_image_url} alt="" className="w-full aspect-[4/3] object-cover" />
-        : <div className="w-full aspect-[4/3] bg-muted" />}
+      {c.cover_image_url ? (
+        <img src={c.cover_image_url} alt="" className="w-full aspect-[4/3] object-cover" />
+      ) : (
+        <div className="w-full aspect-[4/3] bg-muted" />
+      )}
       <div className="text-sm font-medium mt-2">{c.title}</div>
       <div className="text-xs text-muted-foreground">/{c.slug}</div>
       <div className="flex gap-3 mt-2">
-        <button onClick={onEdit} className="text-xs underline inline-flex items-center gap-1"><Pencil className="h-3 w-3" /> Edit</button>
-        <button onClick={onDelete} className="text-xs text-destructive underline inline-flex items-center gap-1"><Trash2 className="h-3 w-3" /> Delete</button>
+        <button onClick={onEdit} className="text-xs underline inline-flex items-center gap-1">
+          <Pencil className="h-3 w-3" /> Edit
+        </button>
+        <button
+          onClick={onDelete}
+          className="text-xs text-destructive underline inline-flex items-center gap-1"
+        >
+          <Trash2 className="h-3 w-3" /> Delete
+        </button>
       </div>
     </div>
   );

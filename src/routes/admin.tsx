@@ -3,13 +3,16 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GalleryManager } from "@/components/admin/GalleryManager";
 import { CollectionsManager } from "@/components/admin/CollectionsManager";
+import { MessagesList, QuotesList } from "@/components/admin/Inbox";
+import { pageTitle } from "@/content/site";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Pandora Glass Inc." }] }),
+  head: () => ({ meta: [{ title: pageTitle("Admin") }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
-type Tab = "gallery" | "collections" | "quotes" | "messages";
+const TABS = ["gallery", "collections", "quotes", "messages"] as const;
+type Tab = (typeof TABS)[number];
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -21,7 +24,10 @@ function AdminPage() {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       const uid = data.session?.user?.id ?? null;
-      if (!uid) { navigate({ to: "/auth" }); return; }
+      if (!uid) {
+        navigate({ to: "/auth" });
+        return;
+      }
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", uid);
       const admin = (roles ?? []).some((r) => r.role === "admin");
       setIsAdmin(admin);
@@ -29,7 +35,10 @@ function AdminPage() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       if (!session) navigate({ to: "/auth" });
     });
-    return () => { active = false; sub.subscription.unsubscribe(); };
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, [navigate]);
 
   if (isAdmin === null) {
@@ -44,7 +53,10 @@ function AdminPage() {
         <p className="mt-3 text-sm text-muted-foreground">
           Your account doesn't have admin access.
         </p>
-        <button onClick={() => supabase.auth.signOut()} className="mt-6 text-sm border-b border-foreground pb-0.5">
+        <button
+          onClick={() => supabase.auth.signOut()}
+          className="mt-6 text-sm border-b border-foreground pb-0.5"
+        >
           Sign out
         </button>
       </div>
@@ -59,15 +71,25 @@ function AdminPage() {
           <h1 className="display text-3xl mt-1">Dashboard</h1>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/" className="text-sm hover:underline">View site</Link>
-          <button onClick={() => supabase.auth.signOut()} className="text-sm border-b border-foreground pb-0.5">Sign out</button>
+          <Link to="/" className="text-sm hover:underline">
+            View site
+          </Link>
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="text-sm border-b border-foreground pb-0.5"
+          >
+            Sign out
+          </button>
         </div>
       </div>
 
       <div className="border-b border-hairline flex gap-6 overflow-x-auto">
-        {(["gallery", "collections", "quotes", "messages"] as Tab[]).map((t) => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`py-3 text-sm whitespace-nowrap capitalize ${tab === t ? "border-b-2 border-foreground -mb-px font-medium" : "text-muted-foreground"}`}>
+        {TABS.map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`py-3 text-sm whitespace-nowrap capitalize ${tab === t ? "border-b-2 border-foreground -mb-px font-medium" : "text-muted-foreground"}`}
+          >
             {t}
           </button>
         ))}
@@ -79,43 +101,6 @@ function AdminPage() {
         {tab === "quotes" && <QuotesList />}
         {tab === "messages" && <MessagesList />}
       </div>
-    </div>
-  );
-}
-
-function QuotesList() {
-  const [items, setItems] = useState<any[]>([]);
-  useEffect(() => { supabase.from("quote_requests").select("*").order("created_at", { ascending: false }).then(({ data }) => setItems(data ?? [])); }, []);
-  return (
-    <div className="space-y-3">
-      <h2 className="text-sm font-medium">Quote requests ({items.length})</h2>
-      {items.map((q) => (
-        <div key={q.id} className="border border-hairline p-4 text-sm space-y-1">
-          <div className="font-medium">{q.name} <span className="text-muted-foreground">· {q.email}</span></div>
-          <div className="text-xs text-muted-foreground">{new Date(q.created_at).toLocaleString()} · {q.project_type}</div>
-          {q.dimensions && <div>Dimensions: {q.dimensions}</div>}
-          {q.details && <div className="text-foreground/80">{q.details}</div>}
-        </div>
-      ))}
-      {items.length === 0 && <div className="text-sm text-muted-foreground">No quote requests yet.</div>}
-    </div>
-  );
-}
-
-function MessagesList() {
-  const [items, setItems] = useState<any[]>([]);
-  useEffect(() => { supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).then(({ data }) => setItems(data ?? [])); }, []);
-  return (
-    <div className="space-y-3">
-      <h2 className="text-sm font-medium">Messages ({items.length})</h2>
-      {items.map((m) => (
-        <div key={m.id} className="border border-hairline p-4 text-sm space-y-1">
-          <div className="font-medium">{m.name} <span className="text-muted-foreground">· {m.email}</span></div>
-          <div className="text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString()}</div>
-          <div className="text-foreground/80 mt-1">{m.message}</div>
-        </div>
-      ))}
-      {items.length === 0 && <div className="text-sm text-muted-foreground">No messages yet.</div>}
     </div>
   );
 }

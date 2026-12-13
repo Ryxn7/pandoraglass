@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { removeUnusedImages, uploadImage } from "@/lib/media";
+import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -21,22 +22,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Trash2, Upload, X, Check, Pencil } from "lucide-react";
 
-type Collection = {
-  id: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  cover_image_url: string | null;
-  sort_order: number;
-};
-type Item = {
-  id: string;
-  title: string;
-  description: string | null;
-  image_url: string;
-  collection_slug: string | null;
-  sort_order: number;
-};
+type Collection = Tables<"gallery_collections">;
+type Item = Tables<"gallery_items">;
 
 const ALL = "__all__";
 const UNASSIGNED = "__unassigned__";
@@ -60,9 +47,13 @@ export function GalleryManager() {
     setCollections((cols ?? []) as Collection[]);
     setItems((its ?? []) as Item[]);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
   // New uploads go into the collection being viewed, unless the admin picks another.
-  useEffect(() => { if (active !== ALL) setUploadTarget(active); }, [active]);
+  useEffect(() => {
+    if (active !== ALL) setUploadTarget(active);
+  }, [active]);
 
   const visible = useMemo(() => {
     if (active === ALL) return items;
@@ -84,11 +75,14 @@ export function GalleryManager() {
   function toggleSelect(id: string) {
     setSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   }
-  function clearSelection() { setSelected(new Set()); }
+  function clearSelection() {
+    setSelected(new Set());
+  }
 
   /* ---- Drag reorder within current view ---- */
   const sensors = useSensors(
@@ -127,22 +121,33 @@ export function GalleryManager() {
 
   /* ---- Bulk upload: compress in the browser, store in media/gallery/ ---- */
   async function uploadFiles(files: FileList | File[]) {
-    const arr = Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+    const arr = Array.from(files).filter(
+      (f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name),
+    );
     const skipped = files.length - arr.length;
-    if (skipped) toast.error(`Skipped ${skipped} file${skipped === 1 ? "" : "s"} that ${skipped === 1 ? "isn't an image" : "aren't images"}`);
+    if (skipped)
+      toast.error(
+        `Skipped ${skipped} file${skipped === 1 ? "" : "s"} that ${skipped === 1 ? "isn't an image" : "aren't images"}`,
+      );
     if (arr.length === 0) return;
     const targetSlug = uploadTarget === UNASSIGNED ? null : uploadTarget;
-    const targetName = targetSlug ? collections.find((c) => c.slug === targetSlug)?.title ?? targetSlug : "Unassigned";
-    let nextOrder = items
-      .filter((i) => i.collection_slug === targetSlug)
-      .reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
+    const targetName = targetSlug
+      ? (collections.find((c) => c.slug === targetSlug)?.title ?? targetSlug)
+      : "Unassigned";
+    let nextOrder =
+      items
+        .filter((i) => i.collection_slug === targetSlug)
+        .reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
     setProgress({ done: 0, total: arr.length });
     let ok = 0;
     const errors: string[] = [];
     for (const file of arr) {
       try {
         const url = await uploadImage(file, "gallery");
-        const titleBase = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+        const titleBase = file.name
+          .replace(/\.[^.]+$/, "")
+          .replace(/[-_]+/g, " ")
+          .trim();
         const ins = await supabase.from("gallery_items").insert({
           title: titleBase || "Untitled",
           image_url: url,
@@ -171,12 +176,16 @@ export function GalleryManager() {
   async function moveItems(ids: string[], toSlug: string | null) {
     // Moved photos go to the end of the destination collection, in their current order.
     const moving = items.filter((i) => ids.includes(i.id));
-    const start = items
-      .filter((i) => i.collection_slug === toSlug && !ids.includes(i.id))
-      .reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
+    const start =
+      items
+        .filter((i) => i.collection_slug === toSlug && !ids.includes(i.id))
+        .reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
     const results = await Promise.all(
       moving.map((it, k) =>
-        supabase.from("gallery_items").update({ collection_slug: toSlug, sort_order: start + k }).eq("id", it.id),
+        supabase
+          .from("gallery_items")
+          .update({ collection_slug: toSlug, sort_order: start + k })
+          .eq("id", it.id),
       ),
     );
     const failed = results.find((r) => r.error);
@@ -186,12 +195,20 @@ export function GalleryManager() {
     load();
   }
   async function deleteItems(ids: string[]) {
-    if (!confirm(`Delete ${ids.length} photo${ids.length === 1 ? "" : "s"}? This also deletes the image file${ids.length === 1 ? "" : "s"} and can't be undone.`)) return;
+    if (
+      !confirm(
+        `Delete ${ids.length} photo${ids.length === 1 ? "" : "s"}? This also deletes the image file${ids.length === 1 ? "" : "s"} and can't be undone.`,
+      )
+    )
+      return;
     const urls = items.filter((i) => ids.includes(i.id)).map((i) => i.image_url);
     const { error } = await supabase.from("gallery_items").delete().in("id", ids);
     if (error) return toast.error(error.message);
     const leftover = await removeUnusedImages(urls);
-    if (leftover) toast.warning(`Photos deleted, but ${leftover} image file${leftover === 1 ? "" : "s"} couldn't be removed from storage`);
+    if (leftover)
+      toast.warning(
+        `Photos deleted, but ${leftover} image file${leftover === 1 ? "" : "s"} couldn't be removed from storage`,
+      );
     else toast.success("Deleted");
     clearSelection();
     load();
@@ -213,13 +230,20 @@ export function GalleryManager() {
   const sidebarBtn = (key: string, label: string, count: number) => (
     <button
       key={key}
-      onClick={() => { setActive(key); clearSelection(); }}
+      onClick={() => {
+        setActive(key);
+        clearSelection();
+      }}
       className={`w-full text-left px-3 py-2 text-sm flex items-center justify-between transition-colors ${
         active === key ? "bg-foreground text-background" : "hover:bg-muted"
       }`}
     >
       <span className="truncate">{label}</span>
-      <span className={`text-xs tabular-nums ml-2 ${active === key ? "opacity-80" : "text-muted-foreground"}`}>{count}</span>
+      <span
+        className={`text-xs tabular-nums ml-2 ${active === key ? "opacity-80" : "text-muted-foreground"}`}
+      >
+        {count}
+      </span>
     </button>
   );
 
@@ -235,7 +259,9 @@ export function GalleryManager() {
         <div className="py-1 max-h-[60vh] overflow-auto">
           {collections.map((c) => sidebarBtn(c.slug, c.title, counts.get(c.slug) ?? 0))}
           {collections.length === 0 && (
-            <div className="px-3 py-4 text-xs text-muted-foreground">No collections — create one in the Collections tab.</div>
+            <div className="px-3 py-4 text-xs text-muted-foreground">
+              No collections — create one in the Collections tab.
+            </div>
           )}
         </div>
       </aside>
@@ -245,10 +271,16 @@ export function GalleryManager() {
         <header className="flex items-start justify-between gap-4 mb-4">
           <div className="min-w-0">
             <h2 className="display text-2xl truncate">
-              {active === ALL ? "All photos" : active === UNASSIGNED ? "Unassigned" : activeCollection?.title ?? active}
+              {active === ALL
+                ? "All photos"
+                : active === UNASSIGNED
+                  ? "Unassigned"
+                  : (activeCollection?.title ?? active)}
             </h2>
             {activeCollection?.description && (
-              <p className="text-xs text-muted-foreground mt-1 max-w-xl">{activeCollection.description}</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-xl">
+                {activeCollection.description}
+              </p>
             )}
             <p className="text-xs text-muted-foreground mt-1">
               {visible.length} photo{visible.length === 1 ? "" : "s"} · drag to reorder
@@ -264,7 +296,11 @@ export function GalleryManager() {
                 className="text-xs text-foreground bg-transparent border border-hairline px-2 py-2 max-w-[160px]"
               >
                 <option value={UNASSIGNED}>Unassigned (hidden)</option>
-                {collections.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+                {collections.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.title}
+                  </option>
+                ))}
               </select>
             </label>
             <input
@@ -280,20 +316,27 @@ export function GalleryManager() {
               disabled={uploading}
               className="bg-foreground text-background px-4 py-2 text-xs inline-flex items-center gap-2 disabled:opacity-50"
             >
-              <Upload className="h-3.5 w-3.5" /> {progress ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : "Add photos"}
+              <Upload className="h-3.5 w-3.5" />{" "}
+              {progress
+                ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
+                : "Add photos"}
             </button>
           </div>
         </header>
 
         <div
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           className={`border border-dashed p-3 transition-colors ${dragOver ? "border-foreground bg-muted/40" : "border-hairline"}`}
         >
           {visible.length === 0 ? (
             <div className="py-16 text-center text-sm text-muted-foreground">
-              Drop photos here or click <b>Add photos</b> to upload. They're resized and compressed for the web automatically.
+              Drop photos here or click <b>Add photos</b> to upload. They're resized and compressed
+              for the web automatically.
             </div>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -310,7 +353,10 @@ export function GalleryManager() {
                       onDelete={() => deleteItems([it.id])}
                       editing={editingTitle === it.id}
                       onStartEdit={() => setEditingTitle(it.id)}
-                      onFinishEdit={(t) => { setEditingTitle(null); if (t !== it.title) renameItem(it.id, t); }}
+                      onFinishEdit={(t) => {
+                        setEditingTitle(null);
+                        if (t !== it.title) renameItem(it.id, t);
+                      }}
                     />
                   ))}
                 </div>
@@ -327,13 +373,26 @@ export function GalleryManager() {
           <select
             className="bg-background text-foreground text-xs px-2 py-1.5"
             defaultValue=""
-            onChange={(e) => { if (e.target.value) moveItems([...selected], e.target.value === UNASSIGNED ? null : e.target.value); e.currentTarget.value = ""; }}
+            onChange={(e) => {
+              if (e.target.value)
+                moveItems([...selected], e.target.value === UNASSIGNED ? null : e.target.value);
+              e.currentTarget.value = "";
+            }}
           >
-            <option value="" disabled>Move to…</option>
+            <option value="" disabled>
+              Move to…
+            </option>
             <option value={UNASSIGNED}>(Unassigned)</option>
-            {collections.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+            {collections.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.title}
+              </option>
+            ))}
           </select>
-          <button onClick={() => deleteItems([...selected])} className="text-xs inline-flex items-center gap-1.5 hover:underline">
+          <button
+            onClick={() => deleteItems([...selected])}
+            className="text-xs inline-flex items-center gap-1.5 hover:underline"
+          >
             <Trash2 className="h-3.5 w-3.5" /> Delete
           </button>
           <button onClick={clearSelection} className="text-xs opacity-70 hover:opacity-100">
@@ -346,8 +405,15 @@ export function GalleryManager() {
 }
 
 function PhotoTile({
-  item, collections, selected, onToggleSelect, onMove, onDelete,
-  editing, onStartEdit, onFinishEdit,
+  item,
+  collections,
+  selected,
+  onToggleSelect,
+  onMove,
+  onDelete,
+  editing,
+  onStartEdit,
+  onFinishEdit,
 }: {
   item: Item;
   collections: Collection[];
@@ -359,7 +425,9 @@ function PhotoTile({
   onStartEdit: () => void;
   onFinishEdit: (title: string) => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+  });
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -375,13 +443,17 @@ function PhotoTile({
       className={`group relative border ${selected ? "border-foreground ring-1 ring-foreground" : "border-hairline"} bg-background`}
     >
       <div className="relative aspect-square bg-muted overflow-hidden">
-        {item.image_url && <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />}
+        {item.image_url && (
+          <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
+        )}
         <button
           type="button"
           onClick={onToggleSelect}
           aria-label={selected ? "Deselect" : "Select"}
           className={`absolute top-2 left-2 h-6 w-6 flex items-center justify-center text-xs border ${
-            selected ? "bg-foreground text-background border-foreground" : "bg-background/80 backdrop-blur-sm border-hairline opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
+            selected
+              ? "bg-foreground text-background border-foreground"
+              : "bg-background/80 backdrop-blur-sm border-hairline opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
           }`}
         >
           {selected && <Check className="h-3.5 w-3.5" />}
@@ -404,7 +476,10 @@ function PhotoTile({
             onBlur={() => onFinishEdit(val.trim() || item.title)}
             onKeyDown={(e) => {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-              if (e.key === "Escape") { setVal(item.title); onFinishEdit(item.title); }
+              if (e.key === "Escape") {
+                setVal(item.title);
+                onFinishEdit(item.title);
+              }
             }}
             className="w-full text-xs font-medium border-b border-foreground bg-transparent outline-none py-0.5"
           />
@@ -427,9 +502,17 @@ function PhotoTile({
             title="Move to collection"
           >
             <option value="">(Unassigned)</option>
-            {collections.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+            {collections.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.title}
+              </option>
+            ))}
           </select>
-          <button onClick={onDelete} className="text-destructive opacity-60 hover:opacity-100" title="Delete">
+          <button
+            onClick={onDelete}
+            className="text-destructive opacity-60 hover:opacity-100"
+            title="Delete"
+          >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>

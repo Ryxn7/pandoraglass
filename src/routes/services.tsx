@@ -1,13 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageTitle } from "@/content/site";
 import { services } from "@/content/services";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "Glass Services — Pandora Glass Inc." },
-      { name: "description", content: "The glass fabrication services we provide — cutting, polishing, tempering, laminating, bending, UV bonding and more." },
-      { property: "og:title", content: "Glass Services — Pandora Glass Inc." },
-      { property: "og:description", content: "The full range of glass fabrication and finishing services we offer in-house." },
+      { title: pageTitle("Glass Services") },
+      {
+        name: "description",
+        content:
+          "The glass fabrication services we provide — cutting, polishing, tempering, laminating, bending, UV bonding and more.",
+      },
+      { property: "og:title", content: pageTitle("Glass Services") },
+      {
+        property: "og:description",
+        content: "The full range of glass fabrication and finishing services we offer in-house.",
+      },
     ],
   }),
   component: ServicesPage,
@@ -48,7 +56,9 @@ function ServicesPage() {
       </div>
 
       <div className="mt-16 flex flex-wrap gap-6">
-        <Link to="/quote" className="bg-foreground text-background px-6 py-3 text-sm">Request a quote</Link>
+        <Link to="/quote" className="bg-foreground text-background px-6 py-3 text-sm">
+          Request a quote
+        </Link>
         <Link to="/products" className="text-sm border-b border-foreground pb-0.5 hover:opacity-70">
           Browse products
         </Link>

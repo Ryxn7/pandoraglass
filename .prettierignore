@@ -1,7 +1,6 @@
 node_modules
 dist
-.output
-.vinxi
-pnpm-lock.yaml
+.wrangler
 package-lock.json
-routeTree.gen.ts
+src/routeTree.gen.ts
+src/integrations/supabase/types.ts
