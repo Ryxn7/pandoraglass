@@ -24,7 +24,7 @@ const LOOKS: Record<string, Look> = {
   "optiwhite-glass": {
     face: "linear-gradient(135deg, rgb(255 255 255 / 0.30), rgb(236 243 250 / 0.12))",
     backdrop: "brightness(1.04)",
-    edge: "#d2ecf6",
+    edge: "#7fd3f0",
   },
   "tinted-glass": {
     face: "linear-gradient(135deg, rgb(96 88 78 / 0.55), rgb(52 60 60 / 0.62))",
@@ -32,20 +32,20 @@ const LOOKS: Record<string, Look> = {
     edge: "#3c4444",
   },
   "patterned-glass": {
-    face: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 3px, rgb(221 234 246 / 0.2) 3px 9px), linear-gradient(135deg, rgb(127 211 240 / 0.18), rgb(255 255 255 / 0.2))",
+    face: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 3px, rgb(47 158 134 / 0.09) 3px 4px, rgb(220 237 234 / 0.24) 4px 9px), linear-gradient(135deg, rgb(143 211 196 / 0.18), rgb(255 255 255 / 0.2))",
     backdrop: "blur(5px)",
-    edge: "#7fd3f0",
+    edge: "#2f9e86",
   },
   "laminated-glass": {
-    face: "linear-gradient(135deg, rgb(241 246 251 / 0.45), rgb(200 218 236 / 0.25))",
+    face: "linear-gradient(135deg, rgb(240 248 246 / 0.45), rgb(200 225 220 / 0.25))",
     backdrop: "blur(0.6px)",
-    edge: "#19ade0",
+    edge: "#2f9e86",
     extra: "laminate",
   },
   "tempered-glass": {
-    face: "linear-gradient(135deg, rgb(127 211 240 / 0.20), rgb(127 211 240 / 0.08))",
+    face: "linear-gradient(135deg, rgb(143 211 196 / 0.20), rgb(143 211 196 / 0.08))",
     backdrop: "saturate(1.05)",
-    edge: "#19ade0",
+    edge: "#2f9e86",
     extra: "strain",
   },
 };
@@ -99,7 +99,7 @@ export function GlassSwatch({
           // the slab's thickness; laminated glass shows its interlayer in the edge
           boxShadow:
             look.extra === "laminate"
-              ? `3px 3.5px 0 -1px ${look.edge}, 4.5px 5px 0 -1px #f5f9fd, 7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(13 34 54 / 0.45)`
+              ? `3px 3.5px 0 -1px ${look.edge}, 4.5px 5px 0 -1px #f4fbf9, 7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(13 34 54 / 0.45)`
               : `7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(13 34 54 / 0.45)`,
         }}
       >

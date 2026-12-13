@@ -54,8 +54,8 @@ function PaneDrawing({ step }: { step: number }) {
     >
       <defs>
         <linearGradient id={id("glass-face")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e6f5fa" />
-          <stop offset="1" stopColor="#cbe9f3" />
+          <stop offset="0" stopColor="#e7f4f1" />
+          <stop offset="1" stopColor="#cfe7e2" />
         </linearGradient>
         <linearGradient id={id("streak")} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
@@ -121,7 +121,7 @@ function PaneDrawing({ step }: { step: number }) {
       <g className={t} style={from(1)}>
         <polygon
           points="290,70 300,64 300,384 290,390"
-          fill={step >= 2 ? "#0ea5dc" : "#4cc3ec"}
+          fill={step >= 2 ? "#2f9e86" : "#5fb3a2"}
           className="transition-[fill] duration-700"
         />
         <rect
@@ -159,7 +159,7 @@ function PaneDrawing({ step }: { step: number }) {
           width="177"
           height="317"
           fill="none"
-          stroke="#7fd3f0"
+          stroke="#8fd3c4"
           strokeWidth="3"
         />
         {/* drilled where the hardware mounts: two per hinge, one at each end of the handle */}
