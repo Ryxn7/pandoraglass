@@ -90,7 +90,7 @@ function ContactPage() {
         <aside className="space-y-8 lg:col-span-4 lg:col-start-9 lg:pt-28">
           <div>
             <h2 className="text-steel">Call</h2>
-            <a href={site.phoneHref} className="display mt-1 block text-2xl hover:text-edge">
+            <a href={site.phoneHref} className="display mt-1 block text-[1.75rem] hover:text-edge">
               {site.phone}
             </a>
           </div>

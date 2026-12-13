@@ -150,7 +150,7 @@ export function WhatWeMake({ collections }: { collections: CollectionSummary[] }
                       <row.icon aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
                     )}
                   </span>
-                  <span className="display text-2xl transition-transform duration-500 ease-[var(--ease-glass)] group-hover:translate-x-2 md:col-span-6 md:text-[2.6rem]">
+                  <span className="display text-[1.75rem] transition-transform duration-500 ease-[var(--ease-glass)] group-hover:translate-x-2 md:col-span-6 md:text-[2.6rem]">
                     {row.title}
                   </span>
                   <span className="hidden text-steel md:col-span-5 md:block">{row.body}</span>

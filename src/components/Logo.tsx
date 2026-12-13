@@ -27,7 +27,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-[1.15rem] leading-none font-semibold tracking-[-0.02em] [font-stretch:122%]">
+      <span className="font-display text-[1.45rem] leading-none font-semibold tracking-[-0.01em]">
         {site.shortName}
       </span>
     </span>

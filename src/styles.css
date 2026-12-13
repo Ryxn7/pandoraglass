@@ -1,16 +1,18 @@
 @import "tailwindcss" source(none);
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/cormorant-garamond/latin-500.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
 @source "../src";
 
 /*
  * Pandora Glass: light through glass.
  * Bright daylight surfaces, deep "edge of the pane" ink, and the green of a float-glass
- * edge as the one accent. Archivo's width axis carries the personality: wide for
- * headlines, normal for reading.
+ * edge as the one accent. Cormorant Garamond for headings, Inter for reading.
  */
 
 @theme inline {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
 
   --color-daylight: var(--daylight);
   --color-pane: var(--pane);
@@ -61,6 +63,7 @@
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.6;
+    font-feature-settings: "ss01", "cv11";
   }
   ::selection {
     background: var(--mist);
@@ -74,10 +77,10 @@
   h1,
   h2,
   h3 {
-    font-weight: 560;
-    font-stretch: 116%;
-    letter-spacing: -0.022em;
-    line-height: 1.04;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
     text-wrap: balance;
   }
   p {
@@ -99,25 +102,29 @@
     }
   }
 
-  /* Wide display type. Sizes follow a 1.25 scale from the 17px body. */
+  /* Serif display type. The home hero is the one place it gets really big. */
   .display {
-    font-weight: 560;
-    font-stretch: 116%;
-    letter-spacing: -0.022em;
-    line-height: 1.02;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+  .display-hero {
+    font-size: clamp(3rem, 2rem + 4.2vw, 5.75rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
   }
   .display-xl {
-    font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.3rem);
-    font-stretch: 122%;
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 0.95;
+    font-size: clamp(2.6rem, 1.9rem + 2.8vw, 4.5rem);
+    letter-spacing: -0.015em;
+    line-height: 1;
   }
   .display-lg {
-    font-size: clamp(2.2rem, 1.5rem + 3vw, 4.05rem);
+    font-size: clamp(2.2rem, 1.7rem + 1.9vw, 3.4rem);
   }
   .display-md {
-    font-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.6rem);
+    font-size: clamp(1.75rem, 1.45rem + 1vw, 2.35rem);
   }
 
   /* Small sentence-case label, only where it tells you what you're looking at. */
@@ -160,8 +167,7 @@
     padding: 0 1.4rem;
     border-radius: 0.8rem;
     font-size: 1rem;
-    font-weight: 560;
-    font-stretch: 108%;
+    font-weight: 550;
     transition:
       background-color 200ms var(--ease-glass),
       color 200ms var(--ease-glass),
@@ -329,14 +335,13 @@
   from {
     opacity: 0;
     transform: translateY(18px);
-    font-stretch: 100%;
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-/* Hero load: lines settle in once, widening as they arrive. */
+/* Hero load: lines settle in once. */
 .rise {
   animation: rise 1100ms var(--ease-glass) both;
   animation-delay: calc(var(--i, 0) * 110ms + 150ms);

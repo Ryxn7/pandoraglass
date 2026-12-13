@@ -68,7 +68,7 @@ function ServicePage() {
             <div className="pane p-6">
               <ServiceGroupDrawing id={group.id} className="h-24 w-32" />
               <p className="mt-4 text-sm text-steel">Part of</p>
-              <p className="display text-xl">{group.title}</p>
+              <p className="display text-2xl">{group.title}</p>
             </div>
           </div>
         )}
@@ -84,7 +84,7 @@ function ServicePage() {
               <span className="grid h-9 w-9 place-items-center rounded-full bg-edge text-sm font-semibold text-white tabular-nums">
                 {i + 1}
               </span>
-              <h3 className="display mt-5 text-xl">{p.step}</h3>
+              <h3 className="display mt-5 text-2xl">{p.step}</h3>
               <p className="mt-2 text-steel">{p.body}</p>
             </li>
           ))}
@@ -112,7 +112,7 @@ function ServicePage() {
 
       <div className="pane mt-16 flex flex-col items-start gap-6 px-6 py-10 md:mt-24 md:flex-row md:items-center md:justify-between md:px-12">
         <div>
-          <p className="display text-2xl md:text-3xl">Need {inSentence(service.name)}?</p>
+          <p className="display text-[1.75rem] md:text-3xl">Need {inSentence(service.name)}?</p>
           <p className="mt-2 text-steel">
             Send the size, thickness and quantity, or attach your drawings in a follow-up email.
           </p>
@@ -135,7 +135,7 @@ function ServicePage() {
                   params={{ slug: s.slug }}
                   className="group block h-full rounded-2xl border border-line bg-white p-5 transition-colors hover:border-edge"
                 >
-                  <span className="display block text-lg group-hover:text-edge">{s.name}</span>
+                  <span className="display block text-xl group-hover:text-edge">{s.name}</span>
                   <span className="mt-1 block text-steel">{s.tagline}</span>
                 </Link>
               </li>

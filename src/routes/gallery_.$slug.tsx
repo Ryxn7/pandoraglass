@@ -86,7 +86,7 @@ function CollectionPage() {
 
       {photos.length === 0 ? (
         <div className="pane mt-14 px-6 py-14 text-center">
-          <p className="display text-2xl">No photos here yet</p>
+          <p className="display text-[1.75rem]">No photos here yet</p>
           <p className="mx-auto mt-3 max-w-md text-steel">
             We add photos as jobs finish. Ask us and we'll send examples of similar work.
           </p>

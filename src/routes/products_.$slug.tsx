@@ -80,7 +80,7 @@ function ProductPage() {
 
           <p className="mt-8 leading-relaxed">{product.description}</p>
 
-          <h2 className="display mt-12 text-2xl">What to know</h2>
+          <h2 className="display mt-12 text-[1.75rem]">What to know</h2>
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {product.details.map((d) => (
               <li key={d} className="py-3.5 leading-relaxed">
@@ -89,7 +89,7 @@ function ProductPage() {
             ))}
           </ul>
 
-          <h2 className="display mt-12 text-2xl">Where it's used</h2>
+          <h2 className="display mt-12 text-[1.75rem]">Where it's used</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {product.uses.map((u) => (
               <li key={u} className="rounded-xl border border-line bg-white px-4 py-2.5">
@@ -99,7 +99,7 @@ function ProductPage() {
           </ul>
 
           <div className="pane mt-12 p-6 md:p-8">
-            <p className="display text-xl md:text-2xl">
+            <p className="display text-2xl md:text-2xl">
               Want {product.name.replace("™", "")} for your project?
             </p>
             <p className="mt-2 text-steel">

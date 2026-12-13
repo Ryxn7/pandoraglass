@@ -102,7 +102,7 @@ function AboutPage() {
         <ul className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
           {PRINCIPLES.map(([title, body]) => (
             <li key={title} className="pane p-6 md:p-8">
-              <h3 className="display text-xl">{title}</h3>
+              <h3 className="display text-2xl">{title}</h3>
               <p className="mt-2 text-steel">{body}</p>
             </li>
           ))}

@@ -1,7 +1,8 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
-import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import cormorantLatin from "@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url";
 import { SiteLayout } from "@/components/SiteLayout";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { site } from "@/content/site";
@@ -25,13 +26,13 @@ export const Route = createRootRoute({
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      {
+      ...[interLatin, cormorantLatin].map((href) => ({
         rel: "preload",
-        href: archivoLatin,
+        href,
         as: "font",
         type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
+        crossOrigin: "anonymous" as const,
+      })),
       // Gallery photos are served from Supabase Storage; connect early.
       { rel: "preconnect", href: import.meta.env.VITE_SUPABASE_URL },
     ],

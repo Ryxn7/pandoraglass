@@ -254,7 +254,7 @@ export function Process() {
             <div className="my-3 h-60">
               <PaneDrawing step={i} />
             </div>
-            <h3 className="display text-2xl">{s.title}</h3>
+            <h3 className="display text-[1.75rem]">{s.title}</h3>
             <p className="mt-2 text-steel">{s.body}</p>
           </li>
         ))}
@@ -265,7 +265,7 @@ export function Process() {
         <div className="pane sticky top-28 h-[70svh] p-8">
           <div className="flex h-full flex-col">
             <div className="flex items-baseline justify-between gap-4">
-              <p className="display text-2xl">{STEPS[step].title}</p>
+              <p className="display text-[1.75rem]">{STEPS[step].title}</p>
               <p className="text-sm text-steel tabular-nums">
                 Step {step + 1} of {STEPS.length}
               </p>

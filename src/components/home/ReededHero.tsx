@@ -122,7 +122,7 @@ export function ReededHero() {
         />
 
         <div className="relative flex h-full flex-col justify-end p-6 pb-10 sm:p-10 md:p-14 lg:p-16">
-          <h1 className="display-xl max-w-[11ch] text-ink">
+          <h1 className="display display-hero max-w-[11ch] text-ink">
             <span className="rise block" style={{ "--i": 0 } as React.CSSProperties}>
               Glass, made
             </span>

@@ -67,7 +67,7 @@ function ServicesPage() {
                       params={{ slug }}
                       className="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-5 md:grid-cols-[minmax(0,15rem)_1fr_auto]"
                     >
-                      <span className="display text-xl transition-colors group-hover:text-edge">
+                      <span className="display text-2xl transition-colors group-hover:text-edge">
                         {s.name}
                       </span>
                       <span className="col-start-1 text-steel md:col-start-2">{s.tagline}</span>

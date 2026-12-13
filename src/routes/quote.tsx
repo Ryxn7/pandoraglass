@@ -117,7 +117,7 @@ function QuotePage() {
         </div>
 
         <aside className="lg:col-span-4 lg:col-start-9 lg:pt-28">
-          <h2 className="display text-2xl">What happens next</h2>
+          <h2 className="display text-[1.75rem]">What happens next</h2>
           <ol className="mt-6 space-y-6">
             {NEXT.map(([title, body], i) => (
               <li key={title} className="grid grid-cols-[2.25rem_1fr] gap-3">

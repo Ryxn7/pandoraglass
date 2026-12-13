@@ -81,7 +81,7 @@ function RecentWork({ collections }: { collections: CollectionSummary[] }) {
             />
             <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl bg-white/80 px-4 py-3 backdrop-blur-md">
               <span>
-                <span className="display block text-xl">{c.title}</span>
+                <span className="display block text-2xl">{c.title}</span>
                 <span className="text-sm text-steel">
                   {c.photoCount} {c.photoCount === 1 ? "photo" : "photos"}
                 </span>

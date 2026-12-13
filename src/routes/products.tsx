@@ -77,7 +77,7 @@ function ProductsIndex() {
             >
               <Link to="/products/$slug" params={{ slug: p.slug }} className="group block">
                 <GlassSwatch slug={p.slug} className="aspect-[4/3]" />
-                <h2 className="display mt-5 text-2xl group-hover:text-edge">{p.name}</h2>
+                <h2 className="display mt-5 text-[1.75rem] group-hover:text-edge">{p.name}</h2>
                 <p className="mt-2 text-steel">{p.tagline}</p>
               </Link>
             </li>
@@ -87,7 +87,7 @@ function ProductsIndex() {
 
       <div className="pane mt-20 flex flex-col items-start gap-6 px-6 py-10 md:mt-28 md:flex-row md:items-center md:justify-between md:px-12">
         <div>
-          <p className="display text-2xl md:text-3xl">Not sure which one?</p>
+          <p className="display text-[1.75rem] md:text-3xl">Not sure which one?</p>
           <p className="mt-2 text-steel">
             Tell us about the job and we'll recommend the glass and thickness.
           </p>
