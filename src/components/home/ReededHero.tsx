@@ -26,13 +26,19 @@ export function ReededHero() {
     let x = 1.02; // start just off the right edge, then glide in
     let target = REST_X;
     let raf = 0;
+    let last = 0;
+    // how quickly the pane closes the gap, per second: a gentle glide in, then a quick follow
+    let rate = 4.5;
     const set = () => root.style.setProperty("--pane-x", `${(x * 100).toFixed(3)}%`);
 
-    const tick = () => {
+    const tick = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
       const dx = target - x;
-      x += dx * (reduced ? 1 : 0.075);
+      x += dx * (reduced ? 1 : 1 - Math.exp(-rate * dt));
       set();
       raf = Math.abs(dx) > 0.0005 ? requestAnimationFrame(tick) : 0;
+      if (!raf) last = 0;
     };
     const go = (t: number) => {
       target = Math.min(1 - PANE_W, Math.max(0, t));
@@ -42,6 +48,7 @@ export function ReededHero() {
     const onPointer = (e: PointerEvent) => {
       const r = root.getBoundingClientRect();
       if (e.clientY < r.top || e.clientY > r.bottom) return;
+      rate = 13;
       go((e.clientX - r.left) / r.width - PANE_W / 2);
       setMoved(true);
     };
