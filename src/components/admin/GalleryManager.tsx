@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { removeUnusedImages, uploadImage } from "@/lib/media";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -45,7 +46,9 @@ export function GalleryManager() {
   const [items, setItems] = useState<Item[]>([]);
   const [active, setActive] = useState<string>(ALL);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const uploading = progress !== null;
+  const [uploadTarget, setUploadTarget] = useState<string>(UNASSIGNED);
   const [editingTitle, setEditingTitle] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -58,6 +61,8 @@ export function GalleryManager() {
     setItems((its ?? []) as Item[]);
   }, []);
   useEffect(() => { load(); }, [load]);
+  // New uploads go into the collection being viewed, unless the admin picks another.
+  useEffect(() => { if (active !== ALL) setUploadTarget(active); }, [active]);
 
   const visible = useMemo(() => {
     if (active === ALL) return items;
@@ -120,55 +125,74 @@ export function GalleryManager() {
     }
   }
 
-  /* ---- Bulk upload ---- */
+  /* ---- Bulk upload: compress in the browser, store in media/gallery/ ---- */
   async function uploadFiles(files: FileList | File[]) {
-    const arr = Array.from(files);
+    const arr = Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+    const skipped = files.length - arr.length;
+    if (skipped) toast.error(`Skipped ${skipped} file${skipped === 1 ? "" : "s"} that ${skipped === 1 ? "isn't an image" : "aren't images"}`);
     if (arr.length === 0) return;
-    const targetSlug =
-      active !== ALL && active !== UNASSIGNED ? active : null;
-    setUploading(true);
-    const startOrder = items
+    const targetSlug = uploadTarget === UNASSIGNED ? null : uploadTarget;
+    const targetName = targetSlug ? collections.find((c) => c.slug === targetSlug)?.title ?? targetSlug : "Unassigned";
+    let nextOrder = items
       .filter((i) => i.collection_slug === targetSlug)
       .reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
-    let ok = 0, fail = 0;
-    for (let i = 0; i < arr.length; i++) {
-      const file = arr[i];
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `gallery/${Date.now()}-${i}-${safeName}`;
-      const up = await supabase.storage.from("media").upload(path, file);
-      if (up.error) { fail++; continue; }
-      const { data: pub } = supabase.storage.from("media").getPublicUrl(path);
-      const titleBase = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-      const ins = await supabase.from("gallery_items").insert({
-        title: titleBase || "Untitled",
-        image_url: pub.publicUrl,
-        collection_slug: targetSlug,
-        sort_order: startOrder + i,
-      });
-      if (ins.error) fail++; else ok++;
+    setProgress({ done: 0, total: arr.length });
+    let ok = 0;
+    const errors: string[] = [];
+    for (const file of arr) {
+      try {
+        const url = await uploadImage(file, "gallery");
+        const titleBase = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+        const ins = await supabase.from("gallery_items").insert({
+          title: titleBase || "Untitled",
+          image_url: url,
+          collection_slug: targetSlug,
+          sort_order: nextOrder++,
+        });
+        if (ins.error) {
+          await removeUnusedImages([url]); // don't leave an orphaned file behind
+          throw new Error(`${file.name}: ${ins.error.message}`);
+        }
+        ok++;
+      } catch (e) {
+        errors.push(e instanceof Error ? e.message : `${file.name}: upload failed`);
+      }
+      setProgress((p) => (p ? { ...p, done: p.done + 1 } : p));
     }
-    setUploading(false);
-    if (ok) toast.success(`Uploaded ${ok} photo${ok === 1 ? "" : "s"}`);
-    if (fail) toast.error(`${fail} upload${fail === 1 ? "" : "s"} failed`);
+    setProgress(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (ok) toast.success(`Added ${ok} photo${ok === 1 ? "" : "s"} to ${targetName}`);
+    for (const msg of errors) toast.error(msg);
+    if (active !== ALL && active !== uploadTarget) setActive(uploadTarget);
     load();
   }
 
   /* ---- Per-item actions ---- */
   async function moveItems(ids: string[], toSlug: string | null) {
-    const { error } = await supabase
-      .from("gallery_items")
-      .update({ collection_slug: toSlug })
-      .in("id", ids);
-    if (error) return toast.error(error.message);
-    toast.success(`Moved ${ids.length} photo${ids.length === 1 ? "" : "s"}`);
+    // Moved photos go to the end of the destination collection, in their current order.
+    const moving = items.filter((i) => ids.includes(i.id));
+    const start = items
+      .filter((i) => i.collection_slug === toSlug && !ids.includes(i.id))
+      .reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
+    const results = await Promise.all(
+      moving.map((it, k) =>
+        supabase.from("gallery_items").update({ collection_slug: toSlug, sort_order: start + k }).eq("id", it.id),
+      ),
+    );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) toast.error(failed.error.message);
+    else toast.success(`Moved ${ids.length} photo${ids.length === 1 ? "" : "s"}`);
     clearSelection();
     load();
   }
   async function deleteItems(ids: string[]) {
-    if (!confirm(`Delete ${ids.length} photo${ids.length === 1 ? "" : "s"}?`)) return;
+    if (!confirm(`Delete ${ids.length} photo${ids.length === 1 ? "" : "s"}? This also deletes the image file${ids.length === 1 ? "" : "s"} and can't be undone.`)) return;
+    const urls = items.filter((i) => ids.includes(i.id)).map((i) => i.image_url);
     const { error } = await supabase.from("gallery_items").delete().in("id", ids);
     if (error) return toast.error(error.message);
-    toast.success("Deleted");
+    const leftover = await removeUnusedImages(urls);
+    if (leftover) toast.warning(`Photos deleted, but ${leftover} image file${leftover === 1 ? "" : "s"} couldn't be removed from storage`);
+    else toast.success("Deleted");
     clearSelection();
     load();
   }
@@ -183,7 +207,7 @@ export function GalleryManager() {
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragOver(false);
-    if (e.dataTransfer.files?.length) uploadFiles(e.dataTransfer.files);
+    if (!uploading && e.dataTransfer.files?.length) uploadFiles(e.dataTransfer.files);
   }
 
   const sidebarBtn = (key: string, label: string, count: number) => (
@@ -230,7 +254,19 @@ export function GalleryManager() {
               {visible.length} photo{visible.length === 1 ? "" : "s"} · drag to reorder
             </p>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <label className="text-xs text-muted-foreground flex items-center gap-1.5">
+              Add to
+              <select
+                value={uploadTarget}
+                onChange={(e) => setUploadTarget(e.target.value)}
+                disabled={uploading}
+                className="text-xs text-foreground bg-transparent border border-hairline px-2 py-2 max-w-[160px]"
+              >
+                <option value={UNASSIGNED}>Unassigned (hidden)</option>
+                {collections.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+              </select>
+            </label>
             <input
               ref={fileInputRef}
               type="file"
@@ -244,7 +280,7 @@ export function GalleryManager() {
               disabled={uploading}
               className="bg-foreground text-background px-4 py-2 text-xs inline-flex items-center gap-2 disabled:opacity-50"
             >
-              <Upload className="h-3.5 w-3.5" /> {uploading ? "Uploading…" : "Add photos"}
+              <Upload className="h-3.5 w-3.5" /> {progress ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : "Add photos"}
             </button>
           </div>
         </header>
@@ -257,7 +293,7 @@ export function GalleryManager() {
         >
           {visible.length === 0 ? (
             <div className="py-16 text-center text-sm text-muted-foreground">
-              Drop photos here or click <b>Add photos</b> to upload.
+              Drop photos here or click <b>Add photos</b> to upload. They're resized and compressed for the web automatically.
             </div>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -345,7 +381,7 @@ function PhotoTile({
           onClick={onToggleSelect}
           aria-label={selected ? "Deselect" : "Select"}
           className={`absolute top-2 left-2 h-6 w-6 flex items-center justify-center text-xs border ${
-            selected ? "bg-foreground text-background border-foreground" : "bg-background/80 backdrop-blur-sm border-hairline opacity-0 group-hover:opacity-100 transition-opacity"
+            selected ? "bg-foreground text-background border-foreground" : "bg-background/80 backdrop-blur-sm border-hairline opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
           }`}
         >
           {selected && <Check className="h-3.5 w-3.5" />}
@@ -354,7 +390,7 @@ function PhotoTile({
           {...attributes}
           {...listeners}
           aria-label="Drag to reorder"
-          className="absolute top-2 right-2 h-6 w-6 flex items-center justify-center bg-background/80 backdrop-blur-sm border border-hairline opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
+          className="absolute top-2 right-2 h-6 w-6 flex items-center justify-center bg-background/80 backdrop-blur-sm border border-hairline opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity cursor-grab active:cursor-grabbing touch-none"
         >
           <GripVertical className="h-3.5 w-3.5" />
         </button>

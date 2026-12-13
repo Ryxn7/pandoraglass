@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { uploadImage } from "@/lib/media";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -63,12 +64,14 @@ export function CollectionsManager() {
 
   async function uploadCover(file: File) {
     setUploading(true);
-    const path = `collections/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const { error } = await supabase.storage.from("media").upload(path, file);
-    if (error) { toast.error(error.message); setUploading(false); return; }
-    const { data } = supabase.storage.from("media").getPublicUrl(path);
-    setEditing((x) => ({ ...x, cover_image_url: data.publicUrl }));
-    setUploading(false);
+    try {
+      const url = await uploadImage(file, "collections");
+      setEditing((x) => ({ ...x, cover_image_url: url }));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function save(f: Partial<Collection>) {
