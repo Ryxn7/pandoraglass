@@ -21,7 +21,7 @@ export const Route = createRootRoute({
       { property: "og:title", content: site.name },
       { property: "og:description", content: site.tagline },
       { property: "og:type", content: "website" },
-      { name: "theme-color", content: "#eaf0ef" },
+      { name: "theme-color", content: "#e8eef5" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

@@ -3,7 +3,7 @@ import { useRef, type CSSProperties } from "react";
 /*
  * A sample of each glass type, built in CSS. The card behind the sample is ruled, and
  * the sample changes what you see through it the way the real glass does: clear glass
- * tints green at the edge, low-iron stays neutral, tinted glass darkens, patterned glass
+ * tints green at the edge, low-iron stays clear with a faint blue edge, tinted glass darkens, patterned glass
  * scatters, laminated shows its interlayer, tempered shows quench marks in the light.
  * It tilts toward the pointer and the glare follows.
  */
@@ -22,9 +22,9 @@ const LOOKS: Record<string, Look> = {
     edge: "#2f9e86",
   },
   "optiwhite-glass": {
-    face: "linear-gradient(135deg, rgb(255 255 255 / 0.30), rgb(235 244 244 / 0.12))",
+    face: "linear-gradient(135deg, rgb(255 255 255 / 0.30), rgb(236 243 250 / 0.12))",
     backdrop: "brightness(1.04)",
-    edge: "#cfe6e2",
+    edge: "#d6e5f2",
   },
   "tinted-glass": {
     face: "linear-gradient(135deg, rgb(96 88 78 / 0.55), rgb(52 60 60 / 0.62))",
@@ -32,26 +32,26 @@ const LOOKS: Record<string, Look> = {
     edge: "#3c4444",
   },
   "patterned-glass": {
-    face: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 3px, rgb(220 237 234 / 0.2) 3px 9px), linear-gradient(135deg, rgb(143 211 196 / 0.18), rgb(255 255 255 / 0.2))",
+    face: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 3px, rgb(221 234 246 / 0.2) 3px 9px), linear-gradient(135deg, rgb(156 201 239 / 0.18), rgb(255 255 255 / 0.2))",
     backdrop: "blur(5px)",
-    edge: "#5fb3a2",
+    edge: "#6aa3d6",
   },
   "laminated-glass": {
-    face: "linear-gradient(135deg, rgb(240 248 246 / 0.45), rgb(200 225 220 / 0.25))",
+    face: "linear-gradient(135deg, rgb(241 246 251 / 0.45), rgb(200 218 236 / 0.25))",
     backdrop: "blur(0.6px)",
-    edge: "#2f9e86",
+    edge: "#3d86cf",
     extra: "laminate",
   },
   "tempered-glass": {
-    face: "linear-gradient(135deg, rgb(143 211 196 / 0.20), rgb(143 211 196 / 0.08))",
+    face: "linear-gradient(135deg, rgb(156 201 239 / 0.20), rgb(156 201 239 / 0.08))",
     backdrop: "saturate(1.05)",
-    edge: "#2f9e86",
+    edge: "#3d86cf",
     extra: "strain",
   },
 };
 
 const BACKDROP =
-  "repeating-linear-gradient(0deg, transparent 0 23px, rgb(14 42 44 / 0.16) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgb(14 42 44 / 0.16) 23px 24px), linear-gradient(160deg, #ffffff, #e8f2f0)";
+  "repeating-linear-gradient(0deg, transparent 0 23px, rgb(13 34 54 / 0.16) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgb(13 34 54 / 0.16) 23px 24px), linear-gradient(160deg, #ffffff, #e9f0f7)";
 
 export function GlassSwatch({
   slug,
@@ -99,8 +99,8 @@ export function GlassSwatch({
           // the slab's thickness; laminated glass shows its interlayer in the edge
           boxShadow:
             look.extra === "laminate"
-              ? `3px 3.5px 0 -1px ${look.edge}, 4.5px 5px 0 -1px #f4fbf9, 7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(14 42 44 / 0.45)`
-              : `7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(14 42 44 / 0.45)`,
+              ? `3px 3.5px 0 -1px ${look.edge}, 4.5px 5px 0 -1px #f5f9fd, 7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(13 34 54 / 0.45)`
+              : `7px 8px 0 -1px ${look.edge}, 9px 14px 28px -10px rgb(13 34 54 / 0.45)`,
         }}
       >
         <div

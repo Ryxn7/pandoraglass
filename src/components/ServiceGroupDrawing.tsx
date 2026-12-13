@@ -1,8 +1,8 @@
 import type { ServiceGroupId } from "@/content/services";
 
-const INK = "#0e2a2c";
-const EDGE = "#0b7a6b";
-const FACE = "#e4f2ef";
+const INK = "#0d2236";
+const EDGE = "#1b62b3";
+const FACE = "#e4eef8";
 
 /** A small line drawing of what each stage of fabrication does to a pane. */
 export function ServiceGroupDrawing({

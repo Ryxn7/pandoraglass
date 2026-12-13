@@ -42,7 +42,7 @@ export function SiteLayout() {
         <div
           className={`container-page flex h-16 items-center justify-between rounded-2xl transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
             scrolled || open
-              ? "bg-white/75 shadow-[0_10px_30px_-18px_rgb(14_42_44/0.35),inset_0_0_0_1px_rgb(14_42_44/0.06)] backdrop-blur-xl"
+              ? "bg-white/75 shadow-[0_10px_30px_-18px_rgb(13_34_54/0.35),inset_0_0_0_1px_rgb(13_34_54/0.06)] backdrop-blur-xl"
               : ""
           }`}
         >
@@ -81,7 +81,7 @@ export function SiteLayout() {
           <nav
             id="mobile-menu"
             aria-label="Main"
-            className="animate-fade-in container-page mt-2 rounded-2xl bg-white/90 py-4 shadow-[0_20px_40px_-20px_rgb(14_42_44/0.35)] backdrop-blur-xl md:hidden"
+            className="animate-fade-in container-page mt-2 rounded-2xl bg-white/90 py-4 shadow-[0_20px_40px_-20px_rgb(13_34_54/0.35)] backdrop-blur-xl md:hidden"
           >
             {NAV.map((n) => (
               <Link

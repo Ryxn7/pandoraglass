@@ -36,14 +36,14 @@
 }
 
 :root {
-  --daylight: #eaf0ef; /* soft, not paper-white: easier on the eyes */
+  --daylight: #e8eef5; /* soft, not paper-white: easier on the eyes */
   --pane: #ffffff;
-  --ink: #0e2a2c;
-  --edge: #0b7a6b; /* float-glass edge green: accent, links, focus */
-  --edge-light: #8fd3c4; /* the same edge, seen in light */
-  --mist: #dcedea;
-  --steel: #5b7271;
-  --line: #d3e2df;
+  --ink: #0d2236;
+  --edge: #1b62b3; /* low-iron glass edge blue: accent, links, focus */
+  --edge-light: #9cc9ef; /* the same edge, seen in light */
+  --mist: #dde8f4;
+  --steel: #586a7e;
+  --line: #d2dde9;
   --danger: #b42318;
 
   color-scheme: light;
@@ -149,12 +149,12 @@
   /* A raised pane of glass: white, polished top edge, soft depth. */
   .pane {
     background: var(--pane);
-    border: 1px solid rgb(14 42 44 / 0.07);
+    border: 1px solid rgb(13 34 54 / 0.07);
     border-radius: 1.5rem;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 1px 2px rgb(14 42 44 / 0.04),
-      0 18px 40px -24px rgb(14 42 44 / 0.22);
+      0 1px 2px rgb(13 34 54 / 0.04),
+      0 18px 40px -24px rgb(13 34 54 / 0.22);
   }
 
   /* Buttons */
@@ -182,20 +182,20 @@
     color: #fff;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.25),
-      0 8px 20px -10px rgb(11 122 107 / 0.7);
+      0 8px 20px -10px rgb(27 98 179 / 0.7);
   }
   .btn-primary:hover {
-    background: #08695c;
+    background: #154f92;
   }
   .btn-secondary {
     background: rgb(255 255 255 / 0.7);
     color: var(--ink);
-    box-shadow: inset 0 0 0 1px rgb(14 42 44 / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(13 34 54 / 0.16);
     backdrop-filter: blur(8px);
   }
   .btn-secondary:hover {
     background: #fff;
-    box-shadow: inset 0 0 0 1px rgb(14 42 44 / 0.32);
+    box-shadow: inset 0 0 0 1px rgb(13 34 54 / 0.32);
   }
   .btn:disabled {
     opacity: 0.5;
@@ -230,12 +230,12 @@
       box-shadow 150ms;
   }
   .inp::placeholder {
-    color: rgb(91 114 113 / 0.7);
+    color: rgb(88 106 126 / 0.7);
   }
   .inp:focus {
     outline: none;
     border-color: var(--edge);
-    box-shadow: 0 0 0 4px rgb(11 122 107 / 0.12);
+    box-shadow: 0 0 0 4px rgb(27 98 179 / 0.12);
   }
   textarea.inp {
     min-height: 8rem;
@@ -271,8 +271,8 @@
     rgb(255 255 255 / 0.05) 0%,
     rgb(255 255 255 / 0.55) 14%,
     rgb(255 255 255 / 0.08) 38%,
-    rgb(14 42 44 / 0.03) 72%,
-    rgb(14 42 44 / 0.12) 100%
+    rgb(13 34 54 / 0.03) 72%,
+    rgb(13 34 54 / 0.12) 100%
   );
 }
 .clear-pane {
@@ -285,15 +285,15 @@
   width: 3px;
   background: linear-gradient(
     180deg,
-    rgb(143 211 196 / 0.2),
-    rgb(143 211 196 / 0.95) 30%,
-    rgb(214 245 238 / 0.9) 55%,
-    rgb(143 211 196 / 0.8) 80%,
-    rgb(143 211 196 / 0.25)
+    rgb(156 201 239 / 0.2),
+    rgb(156 201 239 / 0.95) 30%,
+    rgb(220 238 252 / 0.9) 55%,
+    rgb(156 201 239 / 0.8) 80%,
+    rgb(156 201 239 / 0.25)
   );
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.35),
-    0 0 24px rgb(143 211 196 / 0.45);
+    0 0 24px rgb(156 201 239 / 0.45);
 }
 
 /* ---------- Glass swatches (products) ---------- */

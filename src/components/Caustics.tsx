@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 /*
  * Ambient background: the light pattern sunlight makes after passing through glass
- * (caustics), tinted by the green of a glass edge and falling in soft shafts, the way
+ * (caustics), tinted by the blue of a low-iron glass edge and falling in soft shafts, the way
  * light comes through a window. Scrolling slides the shafts and drifts the pattern a
  * little slower than the page; the cursor bends the light like a lens.
  *
@@ -61,10 +61,10 @@ void main() {
   shaft = smoothstep(0.2, 1.0, shaft);
   float s = mix(0.08, 0.32, shaft) + lens * 0.25;
 
-  vec3 base = vec3(0.918, 0.941, 0.937); // the page background, #eaf0ef
-  vec3 absorb = vec3(0.44, 0.17, 0.23); // what green-edged glass takes out of white light
+  vec3 base = vec3(0.910, 0.933, 0.961); // the page background, #e8eef5
+  vec3 absorb = vec3(0.40, 0.22, 0.07); // what blue-edged low-iron glass takes out of white light
   vec3 col = base - absorb * vec3(r, g, b) * s;
-  col += vec3(0.012, 0.014, 0.014) * shaft; // the shafts are a touch lighter
+  col += vec3(0.011, 0.014, 0.017) * shaft; // the shafts are a touch lighter
   gl_FragColor = vec4(col, 1.0);
 }
 `;

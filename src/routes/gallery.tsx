@@ -93,14 +93,14 @@ function CollectionRow({
       >
         {prints.length === 0 ? (
           // no photos yet: a plain mirror, catching the light
-          <div className="relative aspect-[3/4] h-full overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white via-[#e9f0ef] to-[#c9d8d5] shadow-[0_24px_50px_-28px_rgb(14_42_44/0.55)] ring-4 ring-white transition-[rotate] duration-700 ease-[var(--ease-glass)] group-hover:rotate-[-3deg]">
+          <div className="relative aspect-[3/4] h-full overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white via-[#e9eff6] to-[#c8d6e6] shadow-[0_24px_50px_-28px_rgb(13_34_54/0.55)] ring-4 ring-white transition-[rotate] duration-700 ease-[var(--ease-glass)] group-hover:rotate-[-3deg]">
             <div className="absolute inset-0 -translate-x-1/2 bg-[linear-gradient(115deg,transparent_40%,rgb(255_255_255/0.9)_50%,transparent_60%)] transition-transform duration-[1200ms] ease-[var(--ease-glass)] group-hover:translate-x-1/2" />
           </div>
         ) : (
           prints.map((src, i) => (
             <div
               key={src}
-              className={`aspect-[3/4] h-full overflow-hidden rounded-2xl bg-mist shadow-[0_24px_50px_-28px_rgb(14_42_44/0.55)] ring-4 ring-white transition-[rotate,translate] duration-700 ease-[var(--ease-glass)] [grid-area:1/1] ${REST[i + offset]} ${FANNED[i + offset]}`}
+              className={`aspect-[3/4] h-full overflow-hidden rounded-2xl bg-mist shadow-[0_24px_50px_-28px_rgb(13_34_54/0.55)] ring-4 ring-white transition-[rotate,translate] duration-700 ease-[var(--ease-glass)] [grid-area:1/1] ${REST[i + offset]} ${FANNED[i + offset]}`}
             >
               <img
                 src={src}

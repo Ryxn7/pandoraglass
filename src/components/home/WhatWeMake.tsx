@@ -174,7 +174,7 @@ export function WhatWeMake({ collections }: { collections: CollectionSummary[] }
           className="pointer-events-none absolute top-0 left-0 hidden h-56 w-44 md:block"
         >
           <div
-            className={`h-full w-full overflow-hidden rounded-2xl bg-mist shadow-[0_30px_60px_-25px_rgb(14_42_44/0.5)] ring-1 ring-white/70 transition-[opacity,scale] duration-300 ease-[var(--ease-glass)] ${
+            className={`h-full w-full overflow-hidden rounded-2xl bg-mist shadow-[0_30px_60px_-25px_rgb(13_34_54/0.5)] ring-1 ring-white/70 transition-[opacity,scale] duration-300 ease-[var(--ease-glass)] ${
               preview ? "scale-100 opacity-100" : "scale-90 opacity-0"
             }`}
           >
