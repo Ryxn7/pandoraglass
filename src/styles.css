@@ -36,7 +36,7 @@
 }
 
 :root {
-  --daylight: #f6faf9;
+  --daylight: #eaf0ef; /* soft, not paper-white: easier on the eyes */
   --pane: #ffffff;
   --ink: #0e2a2c;
   --edge: #0b7a6b; /* float-glass edge green: accent, links, focus */

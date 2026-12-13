@@ -59,12 +59,12 @@ void main() {
   // sunlight arrives in wide diagonal shafts that slide as you scroll
   float shaft = 0.5 + 0.5 * sin((st.x * 0.8 + st.y * 1.3) * 2.6 - uScroll * 1.9 + uTime * 0.04);
   shaft = smoothstep(0.2, 1.0, shaft);
-  float s = mix(0.1, 0.42, shaft) + lens * 0.3;
+  float s = mix(0.08, 0.32, shaft) + lens * 0.25;
 
-  vec3 base = vec3(0.965, 0.98, 0.976);
+  vec3 base = vec3(0.918, 0.941, 0.937); // the page background, #eaf0ef
   vec3 absorb = vec3(0.44, 0.17, 0.23); // what green-edged glass takes out of white light
   vec3 col = base - absorb * vec3(r, g, b) * s;
-  col += vec3(0.02, 0.025, 0.024) * shaft; // the shafts are a touch brighter
+  col += vec3(0.012, 0.014, 0.014) * shaft; // the shafts are a touch lighter
   gl_FragColor = vec4(col, 1.0);
 }
 `;

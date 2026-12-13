@@ -23,6 +23,18 @@ const STEPS = [
   },
 ] as const;
 
+// Hardware positions on the pane (drawing units). Each hinge is fixed with two bolts,
+// one near its top and one near its bottom; the handle with one at each end.
+const HINGE_TOPS = [112, 304];
+const HANDLE_ENDS = [196, 264];
+const HOLES: [number, number][] = [
+  ...HINGE_TOPS.flatMap((y): [number, number][] => [
+    [122, y + 11],
+    [122, y + 33],
+  ]),
+  ...HANDLE_ENDS.map((y): [number, number] => [268, y]),
+];
+
 /** One pane of glass that changes as you scroll through the steps. */
 function PaneDrawing({ step }: { step: number }) {
   // ids must be unique per drawing: the page shows one on desktop and five on phones
@@ -150,9 +162,18 @@ function PaneDrawing({ step }: { step: number }) {
           stroke="#8fd3c4"
           strokeWidth="3"
         />
-        <circle cx="128" cy="130" r="6" fill="#f6faf9" stroke="#0e2a2c" strokeWidth="1.5" />
-        <circle cx="128" cy="330" r="6" fill="#f6faf9" stroke="#0e2a2c" strokeWidth="1.5" />
-        <circle cx="270" cy="230" r="6" fill="#f6faf9" stroke="#0e2a2c" strokeWidth="1.5" />
+        {/* drilled where the hardware mounts: two per hinge, one at each end of the handle */}
+        {HOLES.map(([cx, cy]) => (
+          <circle
+            key={`${cx}-${cy}`}
+            cx={cx}
+            cy={cy}
+            r="5"
+            fill="#f6faf9"
+            stroke="#0e2a2c"
+            strokeWidth="1.5"
+          />
+        ))}
       </g>
 
       {/* temper: heat, then the quench pattern you only see in polarised light */}
@@ -175,38 +196,42 @@ function PaneDrawing({ step }: { step: number }) {
         </text>
       </g>
 
-      {/* install: hinges and handle */}
+      {/* install: hinges and handle, fixed through the holes drilled at the finish step */}
       <g className={t} style={from(4)}>
+        {HINGE_TOPS.map((y) => (
+          <rect
+            key={y}
+            x="100"
+            y={y}
+            width="34"
+            height="44"
+            rx="4"
+            fill="#9fb3b0"
+            stroke="#0e2a2c"
+            strokeWidth="1.2"
+          />
+        ))}
         <rect
-          x="100"
-          y="118"
-          width="22"
-          height="26"
-          rx="3"
+          x="263"
+          y={HANDLE_ENDS[0] - 12}
+          width="10"
+          height={HANDLE_ENDS[1] - HANDLE_ENDS[0] + 24}
+          rx="5"
           fill="#9fb3b0"
           stroke="#0e2a2c"
           strokeWidth="1.2"
         />
-        <rect
-          x="100"
-          y="318"
-          width="22"
-          height="26"
-          rx="3"
-          fill="#9fb3b0"
-          stroke="#0e2a2c"
-          strokeWidth="1.2"
-        />
-        <rect
-          x="262"
-          y="190"
-          width="8"
-          height="80"
-          rx="4"
-          fill="#9fb3b0"
-          stroke="#0e2a2c"
-          strokeWidth="1.2"
-        />
+        {HOLES.map(([cx, cy]) => (
+          <circle
+            key={`${cx}-${cy}`}
+            cx={cx}
+            cy={cy}
+            r="3.5"
+            fill="#5f7774"
+            stroke="#0e2a2c"
+            strokeWidth="1"
+          />
+        ))}
       </g>
     </svg>
   );
