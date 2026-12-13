@@ -49,7 +49,8 @@ Auth settings and the admin account are done. Only the website code needs to mov
 6. **Last data sync (quotes and messages only).** Anything submitted on the live site since the
    2026-12-13 export went to the old database. Right before merging: get a fresh
    `OLD_ADMIN_ACCESS_TOKEN` (same browser-console steps as before), run
-   `node scripts/migration/export-old.mjs`, then
+   `node scripts/migration/export-old.mjs` (it reads the old project's URL/key from
+   `backup/old/env.old`, so keep `backup/` until after cutover), then
    `node scripts/migration/import-new.mjs --only=quote_requests,contact_messages`.
    Don't re-run the full import without `--only`: it would overwrite gallery edits made on the
    new site with the old data. Rows upsert by id, so repeats are harmless.

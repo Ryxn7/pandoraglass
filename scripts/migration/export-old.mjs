@@ -1,22 +1,29 @@
-// Export data from the OLD (Lovable Cloud) Supabase project into backup/old/.
+// Export data from the OLD (pre-migration) Supabase project into backup/old/.
 //
-// Reads the old URL + publishable key from .env. If OLD_ADMIN_ACCESS_TOKEN is set in
-// .env.local (copied from a signed-in /admin session), it also exports the admin-only
-// tables and lists the media bucket as that admin.
+// Old project URL + publishable key come from OLD_SUPABASE_URL / OLD_SUPABASE_PUBLISHABLE_KEY
+// in .env.local, or else from backup/old/env.old (the .env saved before it was switched
+// to the new project). If OLD_ADMIN_ACCESS_TOKEN is set in .env.local (copied from a
+// signed-in /admin session on the old site), it also exports the admin-only tables and
+// lists the media bucket as that admin.
 //
 // Usage: node scripts/migration/export-old.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readEnvFile, headers } from "./env.mjs";
 
-const env = readEnvFile(".env");
+const NEW_REF = "oxknasyvvsvifxanxvla";
+const saved = readEnvFile("backup/old/env.old");
 const local = readEnvFile(".env.local");
-const OLD_URL = env.SUPABASE_URL;
-const OLD_KEY = env.SUPABASE_PUBLISHABLE_KEY;
+const OLD_URL = local.OLD_SUPABASE_URL || saved.SUPABASE_URL;
+const OLD_KEY = local.OLD_SUPABASE_PUBLISHABLE_KEY || saved.SUPABASE_PUBLISHABLE_KEY;
 const TOKEN = local.OLD_ADMIN_ACCESS_TOKEN;
 
-if (!OLD_URL?.includes("rfeqkijkecfhmmfrizvl")) {
-  console.error(".env no longer points at the old project; set OLD values before exporting.");
+if (!OLD_URL || !OLD_KEY) {
+  console.error("Old project URL/key not found: set OLD_SUPABASE_URL and OLD_SUPABASE_PUBLISHABLE_KEY in .env.local.");
+  process.exit(1);
+}
+if (OLD_URL.includes(NEW_REF)) {
+  console.error("The 'old' URL points at the NEW project; refusing to export from it.");
   process.exit(1);
 }
 
