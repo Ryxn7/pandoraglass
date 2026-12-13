@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // New worker. The live site is served by a different worker; do not rename this to it.
-  "name": "pandoraglass-v2",
+  // The live Worker (Workers Builds deploys main to it).
+  "name": "pandoraglass",
   "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2026-12-08",
   "compatibility_flags": ["nodejs_compat"],
