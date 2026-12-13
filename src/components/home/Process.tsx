@@ -54,8 +54,8 @@ function PaneDrawing({ step }: { step: number }) {
     >
       <defs>
         <linearGradient id={id("glass-face")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e8f1fa" />
-          <stop offset="1" stopColor="#cfe0f1" />
+          <stop offset="0" stopColor="#e6f5fa" />
+          <stop offset="1" stopColor="#cbe9f3" />
         </linearGradient>
         <linearGradient id={id("streak")} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
@@ -89,7 +89,7 @@ function PaneDrawing({ step }: { step: number }) {
           width="180"
           height="320"
           fill="none"
-          stroke="#1b62b3"
+          stroke="#0ea5dc"
           strokeWidth="2"
           strokeDasharray="7 6"
         />
@@ -121,7 +121,7 @@ function PaneDrawing({ step }: { step: number }) {
       <g className={t} style={from(1)}>
         <polygon
           points="290,70 300,64 300,384 290,390"
-          fill={step >= 2 ? "#1b62b3" : "#3d86cf"}
+          fill={step >= 2 ? "#0ea5dc" : "#4cc3ec"}
           className="transition-[fill] duration-700"
         />
         <rect
@@ -141,7 +141,7 @@ function PaneDrawing({ step }: { step: number }) {
         <path
           d="M110 70 H290 V390 H110 Z"
           fill="none"
-          stroke="#1b62b3"
+          stroke="#0ea5dc"
           strokeWidth="3"
           strokeDasharray="1000"
           strokeDashoffset={step === 1 ? 0 : 1000}
@@ -159,7 +159,7 @@ function PaneDrawing({ step }: { step: number }) {
           width="177"
           height="317"
           fill="none"
-          stroke="#9cc9ef"
+          stroke="#7fd3f0"
           strokeWidth="3"
         />
         {/* drilled where the hardware mounts: two per hinge, one at each end of the handle */}

@@ -24,7 +24,7 @@ const LOOKS: Record<string, Look> = {
   "optiwhite-glass": {
     face: "linear-gradient(135deg, rgb(255 255 255 / 0.30), rgb(236 243 250 / 0.12))",
     backdrop: "brightness(1.04)",
-    edge: "#d6e5f2",
+    edge: "#d2ecf6",
   },
   "tinted-glass": {
     face: "linear-gradient(135deg, rgb(96 88 78 / 0.55), rgb(52 60 60 / 0.62))",
@@ -32,20 +32,20 @@ const LOOKS: Record<string, Look> = {
     edge: "#3c4444",
   },
   "patterned-glass": {
-    face: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 3px, rgb(221 234 246 / 0.2) 3px 9px), linear-gradient(135deg, rgb(156 201 239 / 0.18), rgb(255 255 255 / 0.2))",
+    face: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 3px, rgb(221 234 246 / 0.2) 3px 9px), linear-gradient(135deg, rgb(127 211 240 / 0.18), rgb(255 255 255 / 0.2))",
     backdrop: "blur(5px)",
-    edge: "#6aa3d6",
+    edge: "#7fd3f0",
   },
   "laminated-glass": {
     face: "linear-gradient(135deg, rgb(241 246 251 / 0.45), rgb(200 218 236 / 0.25))",
     backdrop: "blur(0.6px)",
-    edge: "#3d86cf",
+    edge: "#19ade0",
     extra: "laminate",
   },
   "tempered-glass": {
-    face: "linear-gradient(135deg, rgb(156 201 239 / 0.20), rgb(156 201 239 / 0.08))",
+    face: "linear-gradient(135deg, rgb(127 211 240 / 0.20), rgb(127 211 240 / 0.08))",
     backdrop: "saturate(1.05)",
-    edge: "#3d86cf",
+    edge: "#19ade0",
     extra: "strain",
   },
 };

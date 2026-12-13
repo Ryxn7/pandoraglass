@@ -39,9 +39,9 @@
   --daylight: #e8eef5; /* soft, not paper-white: easier on the eyes */
   --pane: #ffffff;
   --ink: #0d2236;
-  --edge: #1b62b3; /* low-iron glass edge blue: accent, links, focus */
-  --edge-light: #9cc9ef; /* the same edge, seen in light */
-  --mist: #dde8f4;
+  --edge: #0279b0; /* low-iron glass edge blue: accent, links, focus */
+  --edge-light: #7fd3f0; /* the same edge, seen in light */
+  --mist: #dbedf5;
   --steel: #586a7e;
   --line: #d2dde9;
   --danger: #b42318;
@@ -182,10 +182,10 @@
     color: #fff;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.25),
-      0 8px 20px -10px rgb(27 98 179 / 0.7);
+      0 8px 20px -10px rgb(2 121 176 / 0.7);
   }
   .btn-primary:hover {
-    background: #154f92;
+    background: #02658f;
   }
   .btn-secondary {
     background: rgb(255 255 255 / 0.7);
@@ -235,7 +235,7 @@
   .inp:focus {
     outline: none;
     border-color: var(--edge);
-    box-shadow: 0 0 0 4px rgb(27 98 179 / 0.12);
+    box-shadow: 0 0 0 4px rgb(2 121 176 / 0.12);
   }
   textarea.inp {
     min-height: 8rem;
@@ -285,15 +285,15 @@
   width: 3px;
   background: linear-gradient(
     180deg,
-    rgb(156 201 239 / 0.2),
-    rgb(156 201 239 / 0.95) 30%,
-    rgb(220 238 252 / 0.9) 55%,
-    rgb(156 201 239 / 0.8) 80%,
-    rgb(156 201 239 / 0.25)
+    rgb(127 211 240 / 0.2),
+    rgb(127 211 240 / 0.95) 30%,
+    rgb(214 243 252 / 0.9) 55%,
+    rgb(127 211 240 / 0.8) 80%,
+    rgb(127 211 240 / 0.25)
   );
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.35),
-    0 0 24px rgb(156 201 239 / 0.45);
+    0 0 24px rgb(127 211 240 / 0.45);
 }
 
 /* ---------- Glass swatches (products) ---------- */
