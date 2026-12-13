@@ -1,11 +1,11 @@
 import { defineConfig } from "vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import { nitro } from "nitro/vite";
 import viteReact from "@vitejs/plugin-react";
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   server: { host: "::", port: 8080 },
   resolve: {
     dedupe: [
@@ -18,6 +18,8 @@ export default defineConfig(({ command }) => ({
     ],
   },
   plugins: [
+    // Runs the SSR environment in workerd and builds the Worker (config: wrangler.jsonc).
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
     tsConfigPaths({ projects: ["./tsconfig.json"] }), // "@/..." -> src/
     tanstackStart({
@@ -27,8 +29,6 @@ export default defineConfig(({ command }) => ({
         client: { files: ["**/server/**"], specifiers: ["server-only"] },
       },
     }),
-    // Nitro packages the SSR server; the Vercel preset emits .vercel/output.
-    ...(command === "build" ? [nitro({ preset: "vercel" })] : []),
     viteReact(),
   ],
-}));
+});

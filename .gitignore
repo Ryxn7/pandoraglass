@@ -41,5 +41,3 @@ backup/
 # Supabase CLI local state
 supabase/.temp/
 
-# Vercel build output / CLI link
-.vercel/

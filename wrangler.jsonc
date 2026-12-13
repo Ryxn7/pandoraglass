@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // New worker. The live site is served by a different worker; do not rename this to it.
+  "name": "pandoraglass-v2",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Public values only (no secrets). These are the server-side copies read at
+  // request time; the browser bundle gets the VITE_* values at build time from
+  // .env (locally) or the build's environment variables (Workers Builds).
+  "vars": {
+    "SUPABASE_URL": "https://oxknasyvvsvifxanxvla.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_VNSDzu5tKGy7YtQG62eiWg_hhTu_iyh"
+  }
+}
