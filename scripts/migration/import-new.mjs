@@ -9,6 +9,9 @@
 //
 // Needs SUPABASE_SECRET_KEY (new project) in .env.local.
 // Usage: node scripts/migration/import-new.mjs
+//        node scripts/migration/import-new.mjs --only=quote_requests,contact_messages
+//   --only upserts just those tables (no images, gallery untouched). Use it for the
+//   final sync before cutover so gallery edits made on the new site aren't overwritten.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { readEnvFile, headers } from "./env.mjs";
@@ -22,6 +25,28 @@ const IN = "backup/old";
 const IMG = join(IN, "images");
 mkdirSync(IMG, { recursive: true });
 const load = (t) => JSON.parse(readFileSync(join(IN, `${t}.json`), "utf8"));
+
+const onlyArg = process.argv.find((a) => a.startsWith("--only="));
+if (onlyArg) {
+  const allowed = ["quote_requests", "contact_messages"];
+  const tables = onlyArg.slice("--only=".length).split(",").filter(Boolean);
+  const bad = tables.filter((t) => !allowed.includes(t));
+  if (bad.length || !tables.length) {
+    console.error(`--only accepts: ${allowed.join(", ")}`);
+    process.exit(1);
+  }
+  for (const t of tables) {
+    const rows = load(t);
+    const res = await fetch(`${NEW_URL}/rest/v1/${t}`, {
+      method: "POST",
+      headers: headers(KEY, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify(rows),
+    });
+    if (!res.ok) throw new Error(`${t}: HTTP ${res.status} ${await res.text()}`);
+    console.log(`${t}: ${rows.length} rows upserted`);
+  }
+  process.exit(0);
+}
 
 const collections = load("gallery_collections");
 const items = load("gallery_items");
