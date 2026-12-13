@@ -1,8 +1,5 @@
 import type { InputHTMLAttributes } from "react";
 
-const control =
-  "w-full bg-transparent border-b border-hairline focus:border-foreground outline-none py-2 text-sm";
-
 type Common = {
   label: string;
   value: string;
@@ -12,9 +9,9 @@ type Common = {
 
 function Label({ label, required }: { label: string; required?: boolean }) {
   return (
-    <span className="eyebrow block mb-2">
+    <span className="mb-2 block text-[0.95rem] font-medium">
       {label}
-      {required && " *"}
+      {!required && <span className="font-normal text-steel"> (optional)</span>}
     </span>
   );
 }
@@ -35,7 +32,7 @@ export function TextField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
-        className={control}
+        className="inp"
       />
     </label>
   );
@@ -57,35 +54,44 @@ export function TextAreaField({
         required={required}
         placeholder={placeholder}
         rows={5}
-        className={control}
+        className="inp"
       />
     </label>
   );
 }
 
-export function SelectField({
+/** A set of options shown as buttons; behaves as a radio group. */
+export function ChoiceField({
   label,
   value,
   onChange,
   required,
   options,
-}: Common & { options: readonly string[] }) {
+  name,
+}: Common & { options: readonly string[]; name: string }) {
   return (
-    <label className="block">
-      <Label label={label} required={required} />
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-        className={control}
-      >
-        <option value="">Select…</option>
+    <fieldset>
+      <legend className="p-0">
+        <Label label={label} required={required} />
+      </legend>
+      <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
+          <label key={o} className="cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={o}
+              checked={value === o}
+              onChange={() => onChange(o)}
+              required={required}
+              className="peer sr-only"
+            />
+            <span className="block rounded-full border border-line bg-white px-4 py-2.5 transition-colors duration-150 peer-checked:border-edge peer-checked:bg-edge peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-edge hover:border-edge/60">
+              {o}
+            </span>
+          </label>
         ))}
-      </select>
-    </label>
+      </div>
+    </fieldset>
   );
 }

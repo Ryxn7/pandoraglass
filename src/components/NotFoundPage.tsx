@@ -1,11 +1,11 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 
-/** Shared "not found" screen for the site and for unknown product/service/collection slugs. */
+/** Shared "not found" screen for the site and for unknown glass/service/collection slugs. */
 export function NotFoundPage({
   title = "Page not found",
-  message,
+  message = "The link may be old, or the page has moved.",
   backTo = "/",
-  backLabel = "Return home",
+  backLabel = "Go to the home page",
 }: {
   title?: string;
   message?: string;
@@ -14,16 +14,17 @@ export function NotFoundPage({
 }) {
   return (
     <div className="container-page flex min-h-[60vh] items-center justify-center py-24">
-      <div className="max-w-md text-center">
-        <div className="eyebrow">404</div>
-        <h1 className="display text-4xl mt-3">{title}</h1>
-        {message && <p className="mt-3 text-sm text-muted-foreground">{message}</p>}
-        <Link
-          to={backTo}
-          className="inline-block mt-6 text-sm border-b border-foreground pb-0.5 hover:opacity-70"
-        >
-          {backLabel}
-        </Link>
+      <div className="pane max-w-lg px-8 py-12 text-center md:px-12">
+        <h1 className="display display-md">{title}</h1>
+        <p className="mt-3 text-steel">{message}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to={backTo} className="btn btn-primary">
+            {backLabel}
+          </Link>
+          <Link to="/contact" className="btn btn-secondary">
+            Contact us
+          </Link>
+        </div>
       </div>
     </div>
   );

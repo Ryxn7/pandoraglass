@@ -1,117 +1,318 @@
 @import "tailwindcss" source(none);
+@import "@fontsource-variable/archivo/wdth.css";
 @source "../src";
 
 /*
- * Pandora Glass — light, architectural design system.
- * Off-white surfaces, deep ink text, hairline rules, generous whitespace.
+ * Pandora Glass: light through glass.
+ * Bright daylight surfaces, deep "edge of the pane" ink, and the green of a float-glass
+ * edge as the one accent. Archivo's width axis carries the personality: wide for
+ * headlines, normal for reading.
  */
 
 @theme inline {
-  --font-display: "Cormorant Garamond", "Times New Roman", serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--hairline);
-  --color-hairline: var(--hairline);
+  --color-daylight: var(--daylight);
+  --color-pane: var(--pane);
+  --color-ink: var(--ink);
+  --color-edge: var(--edge);
+  --color-edge-light: var(--edge-light);
+  --color-mist: var(--mist);
+  --color-steel: var(--steel);
+
+  /* Names the admin screens and older markup use. */
+  --color-background: var(--daylight);
+  --color-foreground: var(--ink);
+  --color-muted: var(--mist);
+  --color-muted-foreground: var(--steel);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-hairline: var(--line);
+  --color-line: var(--line);
+
+  --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  --paper: oklch(0.985 0.002 95); /* warm off-white */
-  --ink: oklch(0.18 0.01 250); /* near-black charcoal */
-  --hairline: oklch(0.86 0.005 250); /* thin rule lines */
+  --daylight: #f6faf9;
+  --pane: #ffffff;
+  --ink: #0e2a2c;
+  --edge: #0b7a6b; /* float-glass edge green: accent, links, focus */
+  --edge-light: #8fd3c4; /* the same edge, seen in light */
+  --mist: #dcedea;
+  --steel: #5b7271;
+  --line: #d3e2df;
+  --danger: #b42318;
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --muted: oklch(0.955 0.003 250);
-  --muted-foreground: oklch(0.45 0.01 250);
-  --destructive: oklch(0.55 0.2 27);
+  color-scheme: light;
 }
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--color-line);
   }
   html {
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--daylight);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  ::selection {
+    background: var(--mist);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--edge);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   h1,
   h2,
-  h3,
-  .display {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+  h3 {
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: -0.022em;
+    line-height: 1.04;
+    text-wrap: balance;
   }
-  .eyebrow {
-    font-size: 0.7rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    font-weight: 500;
-  }
-  .hairline {
-    height: 1px;
-    background: var(--hairline);
-    width: 100%;
+  p {
+    text-wrap: pretty;
   }
 }
 
-@layer utilities {
+@layer components {
+  /* Page width and gutters. */
   .container-page {
-    max-width: 1280px;
+    width: 100%;
+    max-width: 1320px;
     margin-inline: auto;
-    padding-inline: 1.5rem;
+    padding-inline: 1.25rem;
   }
   @media (min-width: 768px) {
     .container-page {
       padding-inline: 2.5rem;
     }
   }
+
+  /* Wide display type. Sizes follow a 1.25 scale from the 17px body. */
+  .display {
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: -0.022em;
+    line-height: 1.02;
+  }
+  .display-xl {
+    font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.3rem);
+    font-stretch: 122%;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .display-lg {
+    font-size: clamp(2.2rem, 1.5rem + 3vw, 4.05rem);
+  }
+  .display-md {
+    font-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.6rem);
+  }
+
+  /* Small sentence-case label, only where it tells you what you're looking at. */
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--steel);
+  }
+  .lede {
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--steel);
+    max-width: 38rem;
+  }
+
+  .hairline {
+    height: 1px;
+    width: 100%;
+    background: var(--line);
+  }
+
+  /* A raised pane of glass: white, polished top edge, soft depth. */
+  .pane {
+    background: var(--pane);
+    border: 1px solid rgb(14 42 44 / 0.07);
+    border-radius: 1.5rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(14 42 44 / 0.04),
+      0 18px 40px -24px rgb(14 42 44 / 0.22);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.4rem;
+    border-radius: 0.8rem;
+    font-size: 1rem;
+    font-weight: 560;
+    font-stretch: 108%;
+    transition:
+      background-color 200ms var(--ease-glass),
+      color 200ms var(--ease-glass),
+      box-shadow 200ms var(--ease-glass),
+      transform 200ms var(--ease-glass);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--edge);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 8px 20px -10px rgb(11 122 107 / 0.7);
+  }
+  .btn-primary:hover {
+    background: #08695c;
+  }
+  .btn-secondary {
+    background: rgb(255 255 255 / 0.7);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(14 42 44 / 0.16);
+    backdrop-filter: blur(8px);
+  }
+  .btn-secondary:hover {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(14 42 44 / 0.32);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Inline text link with an edge-green underline. */
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--edge-light);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 200ms;
+  }
+  .link:hover {
+    text-decoration-color: var(--edge);
+  }
+
+  /* Form controls */
   .inp {
     width: 100%;
-    background: transparent;
-    border: 1px solid var(--hairline);
-    padding: 0.55rem 0.75rem;
-    font-size: 0.875rem;
-    outline: none;
-    border-radius: 2px;
+    min-height: 3rem;
+    background: var(--pane);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    color: var(--ink);
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .inp::placeholder {
+    color: rgb(91 114 113 / 0.7);
   }
   .inp:focus {
-    border-color: var(--foreground);
+    outline: none;
+    border-color: var(--edge);
+    box-shadow: 0 0 0 4px rgb(11 122 107 / 0.12);
+  }
+  textarea.inp {
+    min-height: 8rem;
+    resize: vertical;
   }
 }
 
-/* Scroll reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+/* ---------- Hero: reeded glass with a clear pane you can move ---------- */
+.reeded {
+  container-type: inline-size;
 }
-.reveal[data-variant="fade-in"] {
-  transform: none;
+.flute {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
 }
-.reveal[data-variant="scale-in"] {
-  transform: scale(0.96);
+.flute img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 100cqw;
+  max-width: none;
+  object-fit: cover;
 }
-.reveal[data-shown="true"] {
-  opacity: 1;
-  transform: none;
+.flute::after {
+  /* the rounded face of each reed: highlight on one side, shade on the other */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.05) 0%,
+    rgb(255 255 255 / 0.55) 14%,
+    rgb(255 255 255 / 0.08) 38%,
+    rgb(14 42 44 / 0.03) 72%,
+    rgb(14 42 44 / 0.12) 100%
+  );
+}
+.clear-pane {
+  clip-path: inset(0 calc(100% - var(--pane-x) - var(--pane-w)) 0 var(--pane-x));
+}
+.pane-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    rgb(143 211 196 / 0.2),
+    rgb(143 211 196 / 0.95) 30%,
+    rgb(214 245 238 / 0.9) 55%,
+    rgb(143 211 196 / 0.8) 80%,
+    rgb(143 211 196 / 0.25)
+  );
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35),
+    0 0 24px rgb(143 211 196 / 0.45);
 }
 
-/* Lightbox / overlay entrance */
+/* ---------- Glass swatches (products) ---------- */
+.swatch {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 30%;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 500ms var(--ease-glass);
+  transform-style: preserve-3d;
+}
+.swatch[data-active="true"] {
+  transition: transform 80ms linear;
+}
+.swatch-glare {
+  background: radial-gradient(
+    circle at var(--gx) var(--gy),
+    rgb(255 255 255 / 0.75),
+    rgb(255 255 255 / 0) 45%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- Motion ---------- */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -124,47 +325,30 @@
   animation: fade-in 200ms ease-out;
 }
 
-/* Cinematic hero animations */
-@keyframes ken-burns {
-  0% {
-    transform: scale(1.05) translate(0, 0);
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    font-stretch: 100%;
   }
-  50% {
-    transform: scale(1.12) translate(-1.5%, -1%);
-  }
-  100% {
-    transform: scale(1.05) translate(0, 0);
-  }
-}
-.animate-ken-burns {
-  animation: ken-burns 28s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translateY(6px);
+  to {
     opacity: 1;
+    transform: none;
   }
 }
-.animate-bob {
-  animation: bob 2.2s ease-in-out infinite;
+/* Hero load: lines settle in once, widening as they arrive. */
+.rise {
+  animation: rise 1100ms var(--ease-glass) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 150ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-  .animate-ken-burns,
-  .animate-bob,
-  .animate-fade-in {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }

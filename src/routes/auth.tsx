@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { TextField } from "@/components/FormField";
+import { LogoMark } from "@/components/Logo";
 import { pageTitle } from "@/content/site";
 
 // Admin sign-in only: public sign-ups are disabled in Supabase.
@@ -33,36 +34,33 @@ function AuthPage() {
   }
 
   return (
-    <div className="container-page py-24 max-w-md">
-      <div className="eyebrow mb-4">Admin</div>
-      <h1 className="display text-3xl">Sign in</h1>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Sign in to manage the gallery and read quote requests and messages.
-      </p>
-      <form onSubmit={onSubmit} className="mt-8 space-y-5">
-        <TextField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={setEmail}
-          required
-        />
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={setPassword}
-          required
-        />
-        <button
-          disabled={loading}
-          className="bg-foreground text-background w-full py-3 text-sm tracking-wide hover:opacity-90 disabled:opacity-50"
-        >
-          {loading ? "Please wait…" : "Sign in"}
-        </button>
-      </form>
+    <div className="container-page flex min-h-[70vh] items-center justify-center py-16">
+      <div className="pane w-full max-w-md p-8 md:p-10">
+        <LogoMark className="h-10 w-10" />
+        <h1 className="display display-md mt-6">Staff sign in</h1>
+        <p className="mt-2 text-steel">Manage the gallery and read quote requests and messages.</p>
+        <form onSubmit={onSubmit} className="mt-8 space-y-5">
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={setEmail}
+            required
+          />
+          <TextField
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+            required
+          />
+          <button disabled={loading} className="btn btn-primary w-full">
+            {loading ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

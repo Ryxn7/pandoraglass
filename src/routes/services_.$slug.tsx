@@ -1,8 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { NotFoundPage } from "@/components/NotFoundPage";
+import { ServiceGroupDrawing } from "@/components/ServiceGroupDrawing";
 import { pageTitle } from "@/content/site";
-import { serviceBySlug, services } from "@/content/services";
+import { groupOf, serviceBySlug } from "@/content/services";
 
 export const Route = createFileRoute("/services_/$slug")({
   loader: ({ params }) => {
@@ -29,81 +30,119 @@ export const Route = createFileRoute("/services_/$slug")({
   },
   component: ServicePage,
   notFoundComponent: () => (
-    <NotFoundPage title="Service not found" backTo="/services" backLabel="Back to services" />
+    <NotFoundPage title="Service not found" backTo="/services" backLabel="See all services" />
   ),
 });
 
+/** "CNC Drilling" -> "CNC drilling": lower-case for mid-sentence use, keeping acronyms. */
+const inSentence = (name: string) =>
+  name
+    .split(" ")
+    .map((w) => (/^[A-Z]{2,}\b/.test(w) ? w : w.toLowerCase()))
+    .join(" ");
+
 function ServicePage() {
   const { service } = Route.useLoaderData();
-  const idx = services.findIndex((s) => s.slug === service.slug);
-  const next = services[(idx + 1) % services.length];
+  const group = groupOf(service.slug);
+  const related = (group?.slugs ?? [])
+    .filter((s) => s !== service.slug)
+    .map((s) => serviceBySlug(s)!);
 
   return (
-    <div className="container-page py-16 md:py-24 max-w-5xl">
+    <div className="container-page pt-10 md:pt-14">
       <Link
         to="/services"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-2 text-steel transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-4 w-4" /> All services
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> All services
       </Link>
 
-      <div className="mt-8 max-w-3xl">
-        <div className="eyebrow mb-4">Service</div>
-        <h1 className="display text-4xl md:text-6xl leading-[1.05]">{service.name}</h1>
-        <p className="mt-6 text-lg text-muted-foreground">{service.tagline}</p>
-        <p className="mt-6 leading-relaxed text-foreground/85">{service.description}</p>
+      <header className="mt-6 grid gap-8 md:grid-cols-12 md:gap-14">
+        <div className="md:col-span-7">
+          <h1 className="display display-lg">{service.name}</h1>
+          <p className="lede mt-4">{service.tagline}</p>
+          <p className="mt-6 max-w-2xl leading-relaxed">{service.description}</p>
+        </div>
+        {group && (
+          <div className="md:col-span-5">
+            <div className="pane p-6">
+              <ServiceGroupDrawing id={group.id} className="h-24 w-32" />
+              <p className="mt-4 text-sm text-steel">Part of</p>
+              <p className="display text-xl">{group.title}</p>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <section aria-labelledby="how-title" className="mt-16 md:mt-24">
+        <h2 id="how-title" className="display display-md">
+          How it works
+        </h2>
+        <ol className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
+          {service.process.map((p, i) => (
+            <li key={p.step} className="pane relative p-6">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-edge text-sm font-semibold text-white tabular-nums">
+                {i + 1}
+              </span>
+              <h3 className="display mt-5 text-xl">{p.step}</h3>
+              <p className="mt-2 text-steel">{p.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section
+        aria-labelledby="can-title"
+        className="mt-16 grid gap-8 md:mt-24 md:grid-cols-12 md:gap-14"
+      >
+        <div className="md:col-span-5">
+          <h2 id="can-title" className="display display-md">
+            What we can do
+          </h2>
+        </div>
+        <ul className="space-y-3 md:col-span-7">
+          {service.capabilities.map((c) => (
+            <li key={c} className="flex gap-3 leading-relaxed">
+              <Check aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-edge" />
+              {c}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="pane mt-16 flex flex-col items-start gap-6 px-6 py-10 md:mt-24 md:flex-row md:items-center md:justify-between md:px-12">
+        <div>
+          <p className="display text-2xl md:text-3xl">Need {inSentence(service.name)}?</p>
+          <p className="mt-2 text-steel">
+            Send the size, thickness and quantity, or attach your drawings in a follow-up email.
+          </p>
+        </div>
+        <Link to="/quote" search={{ type: "Custom glass" }} className="btn btn-primary">
+          Get a quote
+        </Link>
       </div>
 
-      <div className="hairline my-16" />
-
-      <div className="grid md:grid-cols-12 gap-12">
-        <div className="md:col-span-7">
-          <div className="eyebrow mb-6">How it works</div>
-          <ol className="space-y-8">
-            {service.process.map((p, i) => (
-              <li key={p.step} className="grid grid-cols-12 gap-4">
-                <div className="col-span-2 text-xs text-muted-foreground font-mono">
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-                <div className="col-span-10">
-                  <div className="text-base font-medium">{p.step}</div>
-                  <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{p.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="md:col-span-5">
-          <div className="eyebrow mb-6">Capabilities</div>
-          <ul className="space-y-3">
-            {service.capabilities.map((c) => (
-              <li key={c} className="text-sm text-foreground/85 leading-relaxed pl-4 relative">
-                <span className="absolute left-0 top-2 w-1.5 h-px bg-foreground/60" />
-                {c}
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="mt-16 md:mt-24">
+          <h2 id="related-title" className="display display-md">
+            Also in {group?.title.toLowerCase()}
+          </h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: s.slug }}
+                  className="group block h-full rounded-2xl border border-line bg-white p-5 transition-colors hover:border-edge"
+                >
+                  <span className="display block text-lg group-hover:text-edge">{s.name}</span>
+                  <span className="mt-1 block text-steel">{s.tagline}</span>
+                </Link>
               </li>
             ))}
           </ul>
-        </div>
-      </div>
-
-      <div className="mt-20 border-t border-hairline pt-12 flex flex-wrap gap-6 items-center justify-between">
-        <div>
-          <div className="eyebrow mb-2">Next service</div>
-          <Link
-            to="/services/$slug"
-            params={{ slug: next.slug }}
-            className="display text-2xl hover:underline"
-          >
-            {next.name} →
-          </Link>
-        </div>
-        <Link
-          to="/quote"
-          className="bg-foreground text-background px-6 py-3 text-sm tracking-wide hover:opacity-90 transition"
-        >
-          Request a quote
-        </Link>
-      </div>
+        </section>
+      )}
     </div>
   );
 }

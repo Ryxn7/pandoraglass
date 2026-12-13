@@ -14,21 +14,29 @@ export type CollectionSummary = Pick<
 > & {
   /** The collection's cover image, or its first photo if it has no cover. */
   cover: string | null;
+  /** Up to four images to preview the collection: the cover, then the first photos. */
+  previews: string[];
+  photoCount: number;
 };
 
 /** All collections in display order. */
 export async function getCollections(): Promise<CollectionSummary[]> {
   const { data, error } = await supabase
     .from("gallery_collections")
-    .select("slug, title, description, cover_image_url, gallery_items(image_url)")
+    .select(
+      "slug, title, description, cover_image_url, photos:gallery_items(count), first:gallery_items(image_url)",
+    )
     .order("sort_order")
-    .order("sort_order", { referencedTable: "gallery_items" })
-    .limit(1, { referencedTable: "gallery_items" });
+    .order("sort_order", { referencedTable: "first" })
+    .limit(4, { referencedTable: "first" });
   if (error) throw error;
-  return data.map(({ cover_image_url, gallery_items, ...c }) => ({
-    ...c,
-    cover: cover_image_url ?? gallery_items[0]?.image_url ?? null,
-  }));
+  return data.map(({ cover_image_url, photos, first, ...c }) => {
+    const previews = [cover_image_url, ...first.map((f) => f.image_url)]
+      .filter((url): url is string => !!url)
+      .filter((url, i, all) => all.indexOf(url) === i)
+      .slice(0, 4);
+    return { ...c, cover: previews[0] ?? null, previews, photoCount: photos[0]?.count ?? 0 };
+  });
 }
 
 /** One collection and its photos in display order, or null if the slug doesn't exist. */

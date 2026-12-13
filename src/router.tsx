@@ -6,29 +6,29 @@ function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => vo
 
   return (
     <div className="container-page flex min-h-[60vh] items-center justify-center py-24">
-      <div className="max-w-md text-center">
-        <div className="eyebrow">Error</div>
-        <h1 className="display text-4xl mt-3">Something went wrong</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          An unexpected error occurred. Please try again.
+      <div className="pane max-w-lg px-8 py-12 text-center md:px-12">
+        <h1 className="display display-md">This page didn't load</h1>
+        <p className="mt-3 text-steel">
+          Something went wrong on our side. Try again, or call us if it keeps happening.
         </p>
         {import.meta.env.DEV && error.message && (
-          <pre className="mt-4 max-h-40 overflow-auto bg-muted p-3 text-left font-mono text-xs text-destructive">
+          <pre className="mt-4 max-h-40 overflow-auto rounded-lg bg-mist p-3 text-left font-mono text-xs text-destructive">
             {error.message}
           </pre>
         )}
-        <div className="mt-6 flex items-center justify-center gap-6 text-sm">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="bg-foreground text-background px-5 py-2.5 hover:opacity-90"
+            className="btn btn-primary"
           >
             Try again
           </button>
-          <a href="/" className="border-b border-foreground pb-0.5 hover:opacity-70">
-            Go home
+          <a href="/" className="btn btn-secondary">
+            Go to the home page
           </a>
         </div>
       </div>

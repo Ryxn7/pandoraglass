@@ -1,3 +1,14 @@
+/** What people need glass to do; the Glass page filters by these. */
+export const NEEDS = [
+  { id: "clarity", label: "See-through clarity" },
+  { id: "privacy", label: "Privacy" },
+  { id: "safety", label: "Safety" },
+  { id: "sun", label: "Sun and glare" },
+  { id: "quiet", label: "A quieter room" },
+] as const;
+export type Need = (typeof NEEDS)[number]["id"];
+export const isNeed = (v: unknown): v is Need => NEEDS.some((n) => n.id === v);
+
 export type Product = {
   slug: string;
   name: string;
@@ -6,6 +17,7 @@ export type Product = {
   description: string;
   details: string[];
   uses: string[];
+  goodFor: Need[];
 };
 
 export const products: Product[] = [
@@ -27,6 +39,7 @@ export const products: Product[] = [
       "Shower enclosures and glass railings",
       "Tabletops, shelves and display cases",
     ],
+    goodFor: ["clarity"],
   },
   {
     slug: "optiwhite-glass",
@@ -46,6 +59,7 @@ export const products: Product[] = [
       "Back-painted splashbacks and feature walls",
       "High-end retail display and museum casework",
     ],
+    goodFor: ["clarity"],
   },
   {
     slug: "tinted-glass",
@@ -65,6 +79,7 @@ export const products: Product[] = [
       "Interior privacy partitions",
       "Decorative accent panels",
     ],
+    goodFor: ["sun", "privacy"],
   },
   {
     slug: "patterned-glass",
@@ -84,6 +99,7 @@ export const products: Product[] = [
       "Office partitions and meeting rooms",
       "Cabinet doors and decorative screens",
     ],
+    goodFor: ["privacy"],
   },
   {
     slug: "laminated-glass",
@@ -103,6 +119,7 @@ export const products: Product[] = [
       "Balustrades and guardrails",
       "Storefronts and security glazing",
     ],
+    goodFor: ["safety", "quiet", "sun"],
   },
   {
     slug: "tempered-glass",
@@ -122,6 +139,7 @@ export const products: Product[] = [
       "Glass railings and balustrades",
       "Entry doors, sidelights and any hazardous location",
     ],
+    goodFor: ["safety"],
   },
 ];
 

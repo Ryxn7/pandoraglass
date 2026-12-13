@@ -279,3 +279,29 @@ export const services: Service[] = [
 ];
 
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
+
+/** Services grouped by stage, so the list reads in the order work moves through the shop. */
+export const SERVICE_GROUPS = [
+  {
+    id: "cut",
+    title: "Cutting and drilling",
+    body: "Straight runs, curves, cut-outs and holes, to the millimetre.",
+    slugs: ["production-machine-cutting", "cnc-cutting", "water-jet-cutting", "cnc-drilling"],
+  },
+  {
+    id: "edge",
+    title: "Edges and surfaces",
+    body: "How the glass feels to the touch and how it catches the light.",
+    slugs: ["polishing-and-beveling", "mitering", "sandblasting"],
+  },
+  {
+    id: "strength",
+    title: "Strength and shape",
+    body: "Making panels safe, joining them together and bending them to a curve.",
+    slugs: ["tempering", "custom-laminating", "uv-bonding", "custom-bending"],
+  },
+] as const;
+export type ServiceGroupId = (typeof SERVICE_GROUPS)[number]["id"];
+
+export const groupOf = (slug: string) =>
+  SERVICE_GROUPS.find((g) => (g.slugs as readonly string[]).includes(slug));

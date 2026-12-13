@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
+import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import { SiteLayout } from "@/components/SiteLayout";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { site } from "@/content/site";
@@ -13,20 +14,23 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${site.name} — Custom Glass & Mirror Fabrication` },
+      { title: `${site.name} | Custom glass and mirrors in Toronto` },
       { name: "description", content: description },
       { property: "og:site_name", content: site.name },
       { property: "og:title", content: site.name },
       { property: "og:description", content: site.tagline },
       { property: "og:type", content: "website" },
+      { name: "theme-color", content: "#f6faf9" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@300;400;500;600&display=swap",
+        rel: "preload",
+        href: archivoLatin,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       // Gallery photos are served from Supabase Storage; connect early.
       { rel: "preconnect", href: import.meta.env.VITE_SUPABASE_URL },
@@ -34,9 +38,7 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: () => (
-    <NotFoundPage message="The page you're looking for doesn't exist or has been moved." />
-  ),
+  notFoundComponent: () => <NotFoundPage />,
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
@@ -62,7 +64,7 @@ function RootComponent() {
         toastOptions={{
           classNames: {
             toast:
-              "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+              "group toast group-[.toaster]:bg-white group-[.toaster]:text-ink group-[.toaster]:border-line group-[.toaster]:rounded-xl group-[.toaster]:shadow-lg group-[.toaster]:font-sans",
             description: "group-[.toast]:text-muted-foreground",
           },
         }}
