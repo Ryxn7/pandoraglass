@@ -122,24 +122,27 @@ export function ReededHero() {
         />
 
         <div className="relative flex h-full flex-col justify-end p-6 pb-10 sm:p-10 md:p-14 lg:p-16">
-          <h1 className="display display-hero max-w-[11ch] text-ink">
+          <h1 className="display display-hero max-w-[18ch] text-ink">
             <span className="rise block" style={{ "--i": 0 } as React.CSSProperties}>
-              Glass, made
+              Where precision
             </span>
             <span className="rise block" style={{ "--i": 1 } as React.CSSProperties}>
-              to measure.
+              meets professional
+            </span>
+            <span className="rise block" style={{ "--i": 2 } as React.CSSProperties}>
+              excellence.
             </span>
           </h1>
           <p
             className="rise mt-6 max-w-[34rem] text-lg leading-relaxed text-ink/80 md:text-xl"
-            style={{ "--i": 2 } as React.CSSProperties}
+            style={{ "--i": 3 } as React.CSSProperties}
           >
-            Shower enclosures, railings, mirrors and storefronts. Cut, finished and tempered in our
-            North York shop, then installed by our own crew.
+            Custom shower enclosures, railings, mirrors and storefronts. Cut, finished and tempered
+            in our North York shop, then installed by our own crew.
           </p>
           <div
             className="rise mt-8 flex flex-wrap gap-3"
-            style={{ "--i": 3 } as React.CSSProperties}
+            style={{ "--i": 4 } as React.CSSProperties}
           >
             <Link to="/quote" className="btn btn-primary">
               Get a quote
