@@ -30,7 +30,7 @@ export const products: Product[] = [
       "Clear float glass is the baseline for most architectural and interior applications. It offers excellent transparency, a smooth surface, and a slight green tint at the edges from the iron content in the raw material.",
     details: [
       "Manufactured by the float process for consistent thickness and optical clarity.",
-      "Available in a wide range of thicknesses, from 3mm partitions to 19mm structural panels.",
+      'Available in a wide range of thicknesses, from 1/8" partitions to 3/4" structural panels.',
       "Can be tempered, laminated, or heat-strengthened for safety and performance requirements.",
       "Edges can be polished, seamed, or beveled to suit the installation.",
     ],

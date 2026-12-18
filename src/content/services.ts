@@ -29,8 +29,8 @@ export const services: Service[] = [
       },
     ],
     capabilities: [
-      "Thicknesses from 3mm up to 19mm",
-      "Tolerances within ±1mm on standard cuts",
+      'Thicknesses from 1/8" up to 3/4"',
+      'Tolerances within ±1/16" on standard cuts',
       "Optimized nesting for large production runs",
     ],
   },
@@ -111,7 +111,7 @@ export const services: Service[] = [
     name: "CNC Cutting",
     tagline: "Repeatable shaped cuts from digital drawings.",
     description:
-      "Our CNC cutting service takes a DXF or DWG file and reproduces shaped panels with sub-millimetre repeatability. Ideal for orders where every piece must be identical.",
+      'Our CNC cutting service takes a DXF or DWG file and reproduces shaped panels to within 1/32" of each other. Ideal for orders where every piece must be identical.',
     process: [
       { step: "File prep", body: "Drawings are cleaned up, nested and simulated before running." },
       {
@@ -125,7 +125,7 @@ export const services: Service[] = [
     ],
     capabilities: [
       "Curves, notches, radiused corners",
-      "Repeatable within ±0.5mm on production runs",
+      'Repeatable within ±1/32" on production runs',
       "Compatible with subsequent tempering",
     ],
   },
@@ -147,7 +147,7 @@ export const services: Service[] = [
       { step: "Finish", body: "Holes are chamfered as required for the hardware being installed." },
     ],
     capabilities: [
-      "Standard hole diameters from 5mm to 50mm+",
+      'Standard hole diameters from 3/16" to 2" and up',
       "Countersunk holes for flush-mount hardware",
       "Multi-hole patterns from CAD files",
     ],
@@ -219,7 +219,7 @@ export const services: Service[] = [
       },
     ],
     capabilities: [
-      "Thicknesses from 4mm through 19mm",
+      'Thicknesses from 5/32" through 3/4"',
       "Meets ANSI Z97.1 and CPSC 16 CFR 1201",
       "Fast turnaround on standard sizes",
     ],
@@ -285,7 +285,7 @@ export const SERVICE_GROUPS = [
   {
     id: "cut",
     title: "Cutting and drilling",
-    body: "Straight runs, curves, cut-outs and holes, to the millimetre.",
+    body: "Straight runs, curves, cut-outs and holes, to the sixteenth of an inch.",
     slugs: ["production-machine-cutting", "cnc-cutting", "water-jet-cutting", "cnc-drilling"],
   },
   {

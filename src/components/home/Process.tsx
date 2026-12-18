@@ -102,7 +102,7 @@ function PaneDrawing({ step }: { step: number }) {
           <line x1="308" y1="390" x2="322" y2="390" />
         </g>
         <text x="200" y="36" textAnchor="middle" fontSize="15" fill="#0d2236" fontWeight="560">
-          762 mm
+          {'30"'}
         </text>
         <text
           x="330"
@@ -113,7 +113,7 @@ function PaneDrawing({ step }: { step: number }) {
           transform="rotate(90 330 234)"
           textAnchor="middle"
         >
-          1930 mm
+          {'76"'}
         </text>
       </g>
 
