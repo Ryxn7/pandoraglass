@@ -30,7 +30,7 @@ export const services: Service[] = [
     ],
     capabilities: [
       'Thicknesses from 1/8" up to 3/4"',
-      'Tolerances within ±1/16" on standard cuts',
+      'Tolerances within ±3/64" on standard cuts',
       "Optimized nesting for large production runs",
     ],
   },
@@ -111,7 +111,7 @@ export const services: Service[] = [
     name: "CNC Cutting",
     tagline: "Repeatable shaped cuts from digital drawings.",
     description:
-      'Our CNC cutting service takes a DXF or DWG file and reproduces shaped panels to within 1/16" of each other. Ideal for orders where every piece must be identical.',
+      'Our CNC cutting service takes a DXF or DWG file and reproduces shaped panels to within 1/32" of each other. Ideal for orders where every piece must be identical.',
     process: [
       { step: "File prep", body: "Drawings are cleaned up, nested and simulated before running." },
       {
@@ -125,7 +125,7 @@ export const services: Service[] = [
     ],
     capabilities: [
       "Curves, notches, radiused corners",
-      'Repeatable within ±1/16" on production runs',
+      'Repeatable within ±1/32" on production runs',
       "Compatible with subsequent tempering",
     ],
   },
